@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arora 2003 models explained</title>
+<meta name="description" content="An interactive, step-by-step explanation of the equations in Arora (2003): photosynthesis, canopy conductance and respiration of winter wheat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0c04c'/%3E%3Cpath d='M7 25C7 13 14 7 26 7 26 19 19 25 7 25z' fill='%230f6b34'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#121612);--card:light-dark(#fff,#171b17);--tint:light-dark(#fbf5e6,#1e241d);--gold:light-dark(#f0c04c,#21382a);
+--ink:light-dark(#1d1b14,#f0eee4);--mut:light-dark(#5c594d,#b5b2a5);--line:light-dark(#e4dfcf,#343b32);
+--e:light-dark(#1557ad,#8cc0ff);--p:light-dark(#0f6b34,#6fcf93);--now:light-dark(#c8321a,#ff8a70);
+--green:light-dark(#0f6b34,#238f5c);--blue:light-dark(#1557ad,#4a9bf0);--amber:light-dark(#d27c00,#cb9226);--viol:light-dark(#6a4ce2,#9182ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,60px);padding-inline:max(16px,calc(50vw - 560px))}
+h1{font-size:clamp(32px,5.2vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,33px);line-height:1.15;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;font-weight:700;margin:34px 0 6px}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.big{font-size:19px;line-height:1.5}.src{color:var(--mut);font-size:15px;margin:0 0 14px}
+.eco{color:var(--mut);font-size:16px}.eco b{color:var(--ink);font-weight:700}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--gold)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:640px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border-radius:10px;padding:16px 16px 12px}
+.card h2,.fig h4{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:0;margin:0 0 8px}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;line-height:1.4;color:var(--mut);margin:0 0 8px;max-width:none}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg i{flex:none;width:20px;height:0;border-top:3px solid var(--c);border-radius:2px}
+.lg i.b{height:12px;width:12px;border:0;background:var(--c);border-radius:3px}
+.lg i.w{height:10px;border:0;background:var(--ink);opacity:.16;border-radius:5px}
+.lg i.d{border-top-style:dashed}
+.lg i.o{width:12px;height:12px;border:0;background:var(--now);border-radius:50%}
+.lg i.h{height:12px;width:14px;border:0;background:repeating-linear-gradient(45deg,var(--now) 0 2px,transparent 2px 5px)}
+.k{font-size:13px;fill:var(--mut)}.kb{font-size:15px;font-weight:700;fill:var(--ink)}
+.g{stroke:var(--line);stroke-width:1}.g.z{stroke:var(--mut)}
+.dot{fill:var(--now);stroke:var(--card);stroke-width:2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+.chips b{margin-right:4px}
+button{font:inherit;font-size:15px;font-weight:600;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid transparent;border-radius:22px;padding:0 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.nb{white-space:nowrap}
+#msg{min-height:12.8em;max-width:78ch;margin:0 0 10px}@media(min-width:480px){#msg{min-height:9.6em}}@media(min-width:680px){#msg{min-height:6.5em}}@media(min-width:900px){#msg{min-height:4.9em}}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px 28px;margin:10px 0 0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;line-height:1.3}
+.ctl output{font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--ink);cursor:pointer}
+#h{grid-template-columns:minmax(0,1fr)}@media(min-width:480px){#h{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:760px){#h{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sw{display:grid;gap:14px 28px;margin-top:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:560px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg{border:0;padding:0;margin:0}.seg legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+.seg div{display:flex;background:var(--card);border-radius:8px;overflow:hidden}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 10px;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px}.seg label:has(input:checked){background:var(--ink);color:var(--card)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 18px rgb(0 0 0/.18);padding:8px 11px;font-size:14px;line-height:1.45;max-width:260px;display:none}
+#tip div{display:flex;gap:7px;align-items:center}#tip i{flex:none;width:14px;border-top:3px solid var(--c)}#tip b{font-variant-numeric:tabular-nums}
+</style>
+<header class="band hero">
+<h1>How the Arora (2003) wheat model works</h1>
+<p class="big">Every half hour, the model must find out how open the leaf pores (stomata) are. Open pores let CO₂ in and water out. The difficulty is a circle: photosynthesis depends on the pores, and the pores depend on photosynthesis. So the model solves both together.</p>
+<div class="two">
+<div class="card"><h2>What happens at the leaf</h2>
+<svg id="leafpic" height="336" role="img" aria-label="A cut through a leaf. CO2 enters through a pore and water vapour leaves through the same pore. The CO2 pressure falls from the air to the leaf surface to the inside."></svg></div>
+<div class="card"><h2>How the model finds the answer</h2>
+<p class="lg"><span><i style="--c:var(--green)"></i>Demand: how fast the leaves use CO₂</span><span><i style="--c:var(--blue)"></i>Supply: what the pores let in</span><span><i class="o"></i>The answer</span></p>
+<svg id="cross" height="292" role="img" aria-label="Two curves cross. The demand curve rises with the CO2 inside the leaves. The supply curve is almost vertical. The crossing point is the model's answer."></svg></div>
+</div>
+<div class="chips" id="pre"><b>Change one thing:</b></div>
+<p id="msg" aria-live="polite"></p>
+<div class="ctl" id="h" data-k="I T rh be co L"></div>
+<div class="sw">
+<fieldset class="seg"><legend>Canopy (Step 2)</legend><div><label><input type="radio" name="leaf" value="big" checked>One big leaf</label><label><input type="radio" name="leaf" value="two">Sunlit and shaded</label></div></fieldset>
+<fieldset class="seg"><legend>Pore rule (Step 4)</legend><div><label><input type="radio" name="rule" value="leu" checked>Leuning</label><label><input type="radio" name="rule" value="ball">Ball et al.</label></div></fieldset>
+</div>
+</header>
+
+<style>
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:4px max(10px,calc(50vw - 566px))}
+nav a{flex:none;font-size:15px;font-weight:600;text-decoration:none;padding:10px 10px;border-radius:6px}nav a:hover{background:var(--tint)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 36px;align-items:center;margin:18px 0}
+.pairs p{margin:0 0 14px}
+@media(min-width:940px){.pairs{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px 34px}.pairs p{margin:0}}
+.eq{background:var(--tint);border-radius:8px;padding:8px 16px 10px;overflow-x:auto;overflow-y:hidden}
+.eq::before{content:attr(data-n);display:block;font-size:13px;color:var(--mut);line-height:1.5}
+.eq .katex-display{margin:.3em 0 .25em;text-align:left}.eq .katex-display>.katex{text-align:left;white-space:nowrap}
+.katex{font-size:1.1em}.eq .katex{font-size:calc(1.12em*var(--z,1))}.e{color:var(--e)}.p{color:var(--p)}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px;max-width:none}
+.rec{max-width:720px;margin-top:10px}.rec h4{font-size:17px;margin:16px 0 4px}
+.rec>div:not(.rep),.rep>div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:7px 0;line-height:1.4}
+.rec small,.rec a{flex:none;font-size:15px;color:var(--mut)}.rec a{color:inherit;font-weight:600;padding:4px 0}
+.rep{background:var(--tint);border-radius:8px;padding:2px 16px 8px;margin:10px 0 6px}.rep h4{margin:10px 0 2px}.rep>div:last-child{border:0}
+@media(max-width:480px){.rec small{white-space:normal;flex:0 1 92px;text-align:right}}
+</style>
+<nav aria-label="Sections"><div class="scroll"><a href="#loop">The loop</a><a href="#leaf">1 Leaf</a><a href="#canopy">2 Canopy</a><a href="#soil">3 Dry soil</a><a href="#pores">4 Pores</a><a href="#jarvis">Older rule</a><a href="#plants">5 Plants</a><a href="#microbes">6 Soil</a><a href="#net">7 Net</a><a href="#kind">Mechanism</a><a href="#care">Misprints</a><a href="#symbols">Symbols</a></div></nav>
+
+<section class="band" id="loop">
+<h2>Four unknowns, four equations</h2>
+<p>At the centre of the paper there is a small system with four unknowns. Each line needs the result of the line above it, and the first line needs the result of the last. The model guesses <span class="m">c_i</span>, goes round four times, and the values settle.</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 3 and 12, built in Steps 1 to 3">A_n=f(c_i)</div><p><b>Net photosynthesis.</b> How fast the canopy uses CO₂, for a given CO₂ level inside the leaves.</p>
+<div class="eq" data-n="Eq. 15, solved for the surface">c_s=\env{c_a}-\frac{1.4\,A_n\,\env{p}}{\env{g_b}}</div><p><b>CO₂ at the leaf surface.</b> What is left of the CO₂ in the air after the canopy has taken its share.</p>
+<div class="eq" data-n="Eq. 14">g_c=\pla{m}\,\frac{A_n\,\env{p}}{(c_s-\Gamma)}\,\frac{1}{(1+\env{D}/\pla{D_0})}+\pla{b}\,\env{L_T}</div><p><b>Canopy conductance.</b> How open the pores are. They open for fast photosynthesis. They close when the air is dry or when there is plenty of CO₂.</p>
+<div class="eq" data-n="Eq. 16, solved for the inside">c_i=c_s-\frac{1.6\,A_n\,\env{p}}{g_c}</div><p><b>CO₂ inside the leaves.</b> What is left after the pores. This value goes back to the first line.</p>
+</div>
+<p><b>These lines are the two curves at the top of the page.</b> The green curve is the first line. The blue curve is the other three lines together. Where the curves cross, all four equations are true at once.</p>
+<p class="eco"><b>In ecology terms:</b> the curves work like two isoclines, and the answer is the equilibrium where they cross.</p>
+<h3>How to read the colours</h3>
+<p class="key"><span><b class="e">Blue</b> is given: weather, soil and field data.</span><span><b class="p">Green</b> is a fixed number for wheat (Table 1).</span><span><b>Everything else</b> is calculated.</span></p>
+<p class="note" style="margin-top:8px">The paper uses some letters twice. <span class="m">D</span> is dry air in Eq. 14, but dead material in Fig. 1. <span class="m">G</span> is leaf angle in Eq. 9, but drought in Eq. 10. <span class="m">\beta</span> is soil water in Eq. 11, but a respiration rate in Eqs. 21 to 26. <span class="m">S</span> is sunlight in Eq. 1, but stem or C:N ratio in Eq. 21.</p>
+<h3>The whole model as a recipe</h3>
+<div class="rec">
+<h4>Every 30 minutes</h4>
+<div><span>Get light, leaf temperature, humidity, wind and soil moisture</span><small>land surface scheme</small></div>
+<div><span>Guess the CO₂ inside the leaves, <span class="m">c_i</span></span><small></small></div>
+<div class="rep"><h4>Repeat four times</h4>
+<div><span class="m">A_0=\min(J_c,\,J_e,\,J_s)</span><a href="#leaf">Step 1</a></div>
+<div><span class="m">A_{canopy}=A_0\,f_{scale}</span><a href="#canopy">Step 2</a></div>
+<div><span class="m">A_n=A_{canopy}\,G(\theta)-R_{mL}</span><a href="#soil">Steps 3, 4</a></div>
+<div><span class="m">c_s=c_a-1.4\,A_n\,p/g_b</span><a href="#pores">Step 4</a></div>
+<div><span><span class="m">g_c=</span> pore rule for <span class="m">A_n</span>, <span class="m">c_s</span> and dry air</span><a href="#pores">Step 4</a></div>
+<div><span class="m">c_i=c_s-1.6\,A_n\,p/g_c</span><a href="#pores">Step 4</a></div>
+</div>
+<div><span>Give <span class="m">g_c</span> back, to calculate evaporation and heat</span><small>land surface scheme</small></div>
+<h4>Once a day</h4>
+<div><span class="m">NPP=A_{canopy,stressed}-R_m-R_g</span><a href="#plants">Step 5</a></div>
+<div><span class="m">R_h=R_{hD}+R_{hH}</span><a href="#microbes">Step 6</a></div>
+<div><span class="m">NEE=NPP-R_h</span><a href="#net">Step 7</a></div>
+</div>
+</section>
+
+<style>
+.fig{margin:22px 0 0}.fig h4{margin:0 0 6px}
+.three{display:grid;gap:18px 22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.four{display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.now{margin:22px 0 0;border-block:2px solid var(--ink);padding:12px 0 10px}
+.now h4{font-size:17px;margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}
+.now h4::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--now)}
+.now h4 small{font-size:14px;font-weight:400;color:var(--mut)}
+.now div{display:grid;grid-template-columns:minmax(0,1fr);padding:4px 0;font-size:16px;line-height:1.5}
+.now div span:first-child{color:var(--mut);font-size:15px}
+@media(min-width:640px){.now div{grid-template-columns:210px minmax(0,1fr);gap:14px}}
+.now i,.sy i{font-family:KaTeX_Math,"Times New Roman",serif;font-size:1.1em}.now b{color:var(--now)}
+sub{font-size:.72em;line-height:0}sup{font-size:.72em;line-height:0}
+.note{font-size:16px;color:var(--mut)}
+</style>
+<section class="band" id="leaf" style="padding-top:0">
+<h2>Step 1. One leaf: the slowest process sets the rate</h2>
+<p class="src">Appendix A, Eqs. A.1 to A.6. This is the biochemical model of Farquhar et al. (1980), in the form of Collatz et al. (1991).</p>
+<p>Take one leaf at the top of the crop. It needs an enzyme to capture CO₂, light for energy, and transport to carry the sugar away. The model calculates the rate that each one would allow, and keeps the smallest.</p>
+<div class="pairs">
+<div class="eq" data-n="Appendix A, text">A_0=\min\,(J_c,\;J_e,\;J_s)</div><p><b>Gross photosynthesis of the top leaf.</b> This is a law of the minimum, like Liebig's law for nutrients.</p>
+<div class="eq" data-n="Eq. A.1">J_c=V_m\;\frac{c_i-\Gamma}{c_i+K_c\,(1+\env{O_a}/K_o)}</div><p><b>Enzyme limit.</b> Rubisco is the enzyme that captures CO₂. <span class="m">V_m</span> is its top speed, and the fraction says how close it gets. The fraction rises with CO₂ and then levels off. Oxygen uses the same enzyme, so it slows the rise. Below <span class="m">\Gamma</span>, the leaf loses more CO₂ than it gains.</p>
+<div class="eq" data-n="Eq. A.2">J_e=\pla{\alpha}\,(1-\pla{\varpi})\,\env{I}\;\frac{c_i-\Gamma}{c_i+2\,\Gamma}</div><p><b>Light limit.</b> A hundred absorbed photons fix at most 8 molecules of CO₂ <span class="nb">(<span class="m">\pla{\alpha}=0.08</span>).</span> The leaf scatters 15% of the light <span class="nb">(<span class="m">\pla{\varpi}</span>),</span> so it uses 85%. The fraction is the loss caused by oxygen. The rate is a straight line in light, <span class="m">\env{I}</span>.</p>
+<div class="eq" data-n="Eq. A.3">J_s=0.5\;V_m</div><p><b>Export limit.</b> A leaf cannot make sugar faster than it moves sugar away. The model sets this limit at half the enzyme's top speed.</p>
+</div>
+<p class="eco"><b>In ecology terms:</b> Eq. A.1 is a Holling type II functional response. CO₂ is the prey, <span class="m">K_c(1+O_a/K_o)</span> is the half-saturation density, and oxygen is a second prey that keeps the enzyme busy.</p>
+<h3>Temperature works through one small function</h3>
+<div class="pairs">
+<div class="eq" data-n="Appendix A, text">f_{25}(Q)=Q^{\,(\env{T_c}-25)/10}</div><p>Multiply by <span class="m">Q</span> for every 10 °C above 25 °C. Divide by <span class="m">Q</span> for every 10 °C below. At 25 °C the value is 1.</p>
+<div class="eq" data-n="Eq. A.4">V_m=\frac{\pla{V_{max}}\;f_{25}(2.0)}{\left[1+e^{\,0.3(\env{T_c}-\pla{T_{up}})}\right]\left[1+e^{\,0.3(\pla{T_{low}}-\env{T_c})}\right]}</div><p><b>Top speed of the enzyme.</b> It doubles every 10 °C. The two brackets are switches. The first turns the enzyme off near 42 °C <span class="nb">(<span class="m">\pla{T_{up}}</span>),</span> the second near −3 °C <span class="nb">(<span class="m">\pla{T_{low}}</span>).</span></p>
+<div class="eq" data-n="Eq. A.5">\Gamma=\frac{\env{O_a}}{2\,\sigma}@@\sigma=2600\;f_{25}(0.57)</div><p><b>Break-even CO₂.</b> <span class="m">\sigma</span> says how strongly the enzyme prefers CO₂ to oxygen. It falls as the leaf warms, so <span class="m">\Gamma</span> rises. Warm leaves waste more.</p>
+<div class="eq" data-n="Eq. A.6">K_c=30\;f_{25}(2.1)@@K_o=30\,000\;f_{25}(1.2)</div><p><b>Half-saturation pressures</b> for CO₂ and oxygen, in Pa. <span class="m">K_c</span> rises fast with temperature, so a warm leaf needs more CO₂ to reach the same share of top speed.</p>
+</div>
+<div class="fig">
+<h4>The same three limits, seen in three directions</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Enzyme limit</span><span><i style="--c:var(--amber)"></i>Light limit</span><span><i style="--c:var(--viol)"></i>Export limit</span><span><i class="w"></i>The lowest one, which the model uses</span><span><i class="o"></i>This hour</span></p>
+<div class="three"><svg id="s1a" height="270" role="img" aria-label="The three limits against CO2 inside the leaf"></svg><svg id="s1b" height="270" role="img" aria-label="The three limits against light"></svg><svg id="s1c" height="270" role="img" aria-label="The three limits against leaf temperature"></svg></div>
+<div class="ctl" id="c1" data-k="I T V"></div>
+<p class="note" id="t1" style="margin-top:10px"></p>
+</div>
+<div class="now" id="n1"></div>
+<p class="note" style="margin-top:14px">The paper also gives a version for C4 plants such as maize. They concentrate CO₂ around the enzyme, so <span class="m">J_c=V_m</span>, the light limit has no CO₂ term, and <span class="m">J_s=2\times10^4\,V_m\,c_i/p</span>. Wheat is a C3 plant.</p>
+</section>
+
+<section class="band" id="canopy" style="background:var(--tint)">
+<style>#canopy .eq,#jarvis .eq{background:var(--card)}#canopy .dot,#jarvis .dot{stroke:var(--tint)}</style>
+<h2>Step 2. From the top leaf to the whole canopy</h2>
+<p class="src">Eqs. 4 to 9</p>
+<p>A crop has many layers of leaves. <span class="m">\env{L_T}</span>, the leaf area index, is the leaf area above one square metre of ground. It passed 5 at this site. Upper leaves get more light. They also hold more nitrogen, and so more enzyme.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 4">I_L=\env{I_0}\;e^{-\pla{k_n}L}</div><p><b>Light fades with depth.</b> <span class="m">L</span> is the leaf area above you. The paper assumes that nitrogen, and so the enzyme, fades in the same way.</p>
+<div class="eq" data-n="Eq. 6, one big leaf">A_{canopy}=A_0\int_0^{\env{L_T}}\!e^{-\pla{k_n}L}\,dL@-=\;A_0\,\underbrace{\frac{1-e^{-\pla{k_n}\env{L_T}}}{\pla{k_n}}}_{f_{scale}}</div><p><b>Add up the layers.</b> If light and enzyme shrink by the same factor, all three limits shrink by it too, and so does the smallest. Every layer is then a smaller copy of the top leaf. The canopy equals the top leaf times <span class="m">f_{scale}</span>. Eq. 5 does the same sum for light.</p>
+</div>
+<h3>The two-leaf version</h3>
+<p>At any moment a leaf is either in direct sun or in shade. This version runs Step 1 twice, once for each group.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 7, sunlit leaves">A_{sun}=A_{0,sun}\int_0^{\env{L_T}}\!e^{-\pla{k_n}L}\,e^{-k_bL}\,dL@-=\;A_{0,sun}\,\underbrace{\frac{1-e^{-(\pla{k_n}+k_b)\env{L_T}}}{\pla{k_n}+k_b}}_{f_{sun}}</div><p><span class="m">e^{-k_bL}</span> is the share of leaves at depth <span class="m">L</span> that the sun still reaches. So this integral counts sunlit leaves only. <span class="m">A_{0,sun}</span> uses the direct light.</p>
+<div class="eq" data-n="Eq. 8, shaded leaves">A_{sha}=A_{0,sha}\int_0^{\env{L_T}}\!e^{-\pla{k_n}L}\,(1-e^{-k_bL})\,dL@-=\;A_{0,sha}\,\underbrace{(f_{scale}-f_{sun})}_{f_{sha}}</div><p>All the other leaves. <span class="m">A_{0,sha}</span> uses the diffuse light. The canopy total is <span class="m">A_{sun}+A_{sha}</span>.</p>
+<div class="eq" data-n="Eq. 9">k_b=\frac{G(\env{\mu})}{\env{\mu}}\,(1-\pla{\varpi}^2)@@G(\env{\mu})=\phi_1+\phi_2\,\env{\mu}//\phi_1=0.5-0.633\,\pla{\chi}-0.33\,\pla{\chi}^2@@\phi_2=0.877\,(1-2\phi_1)</div><p><b>How fast direct light is used up.</b> <span class="m">\env{\mu}</span> is the cosine of the sun's angle from the vertical. <span class="m">G</span> is the leaf area that faces the sun, and <span class="m">\pla{\chi}</span> describes the leaf angles. Low sun crosses more leaves, so <span class="m">k_b</span> is large and few leaves are sunlit.</p>
+</div>
+<div class="two" style="gap:28px;margin-top:26px">
+<div class="fig" style="margin:0"><h4>What the integrals add up</h4>
+<p class="lg"><span><i class="b" style="--c:var(--amber)"></i>Sunlit leaves</span><span><i class="b" style="--c:var(--green)"></i>Shaded leaves</span></p>
+<svg id="s2a" height="300" role="img" aria-label="Leaf capacity against depth in the canopy, divided into sunlit and shaded leaves"></svg>
+<p class="note" id="t2a" style="margin-top:8px"></p></div>
+<div class="fig" style="margin:0"><h4>Area of each block = photosynthesis</h4>
+<p class="lg"><span><i class="d" style="--c:var(--ink)"></i>One big leaf</span><span><i class="h"></i>What the big leaf adds</span></p>
+<svg id="s2b" height="300" role="img" aria-label="Two blocks, sunlit and shaded. Height is the rate of the top leaf, width is the scaling factor."></svg>
+<p class="note" id="t2b" style="margin-top:8px"></p></div>
+</div>
+<div class="ctl" id="c2" data-k="L fd el V"></div>
+<h3>When do the two versions differ?</h3>
+<p>The blocks have the same total width in both versions, because <span class="m">f_{sun}+f_{sha}=f_{scale}</span>. So the answers differ only when light limits one of the groups, usually the shaded one. The big leaf gives every layer its average share of light and never sees dark leaves. A higher <span class="m">V_{max}</span> raises the enzyme limit but not the light limit, so the gap grows. <span id="t2c"></span></p>
+<div class="now" id="n2"></div>
+</section>
+
+<section class="band" id="soil">
+<h2>Step 3. Dry soil slows photosynthesis</h2>
+<p class="src">Eqs. 10 and 11</p>
+<div class="two" style="gap:20px 40px">
+<div>
+<div class="eq" data-n="Eq. 11, kept between 0 and 1">\beta=\frac{\env{\theta}-\env{\theta_{wilt}}}{\env{\theta_{field}}-\env{\theta_{wilt}}}</div>
+<p style="margin-top:10px"><b>How full the usable water store is.</b> <span class="m">\env{\theta}</span> is soil moisture. At the wilting point, plants can take no water (<span class="m">\beta=0</span>). At field capacity, nothing is missing (<span class="m">\beta=1</span>).</p>
+<div class="eq" data-n="Eq. 11">G(\theta)=2\beta-\beta^2\;=\;1-(1-\beta)^2</div>
+<p style="margin-top:10px"><b>The penalty.</b> Plants hardly notice the first losses. With the store half full, they still work at 75%. The model calculates <span class="m">G</span> for each soil layer and averages by the share of roots.</p>
+<div class="eq" data-n="Eq. 10">A_{canopy,stressed}=A_{canopy}\;G(\theta)</div>
+<p style="margin-top:10px"><b>Drought acts on photosynthesis, not directly on the pores.</b> The pores close in Step 4, because photosynthesis has fallen.</p>
+</div>
+<div class="fig" style="margin:0"><h4>Photosynthesis left when the soil dries</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Model, G(θ)</span><span><i class="d" style="--c:var(--mut)"></i>If the effect were linear</span></p>
+<svg id="s3" height="320" role="img" aria-label="The drought factor against the share of usable soil water"></svg>
+<div class="ctl" id="c3" data-k="be"></div></div>
+</div>
+<div class="now" id="n3"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th{text-align:left;font-size:14px;color:var(--mut);font-weight:600;vertical-align:bottom}
+th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sy table{table-layout:fixed}.sy th:first-child{width:24%}.sy th:last-child{width:31%}
+.num td,.num th{text-align:right;font-variant-numeric:tabular-nums}.num td:first-child,.num th:first-child{text-align:left}
+.num .last td{font-weight:700;color:var(--now)}
+@media(max-width:600px){table{font-size:15px}.num{font-size:14px}.num th{font-size:13px}th,td{padding-right:6px}}
+</style>
+<section class="band" id="pores" style="padding-top:0">
+<h2>Step 4. Open the pores, then go round again</h2>
+<p class="src">Eqs. 12 to 16, with Eq. 20</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 12 and 20">A_n=A_{canopy,stressed}-R_{mL}@@R_{mL}=0.015\;\pla{V_{max}}</div><p><b>Net photosynthesis.</b> The leaves use part of the sugar to stay alive. This costs 1.5% of <span class="m">\pla{V_{max}}</span> per leaf area, so it must also be scaled up with <span class="m">f_{scale}</span>.</p>
+<div class="eq" data-n="Eq. 15">\frac{\env{c_a}-c_s}{\env{p}}\,\frac{\env{g_b}}{1.4}=A_n</div><p><b>Air to leaf surface.</b> This is flux = difference × conductance. <span class="m">\env{g_b}</span> is the aerodynamic conductance: high in wind, low in still air.</p>
+<div class="eq" data-n="Eq. 14, Leuning (1995)">g_c=\pla{m}\,\frac{A_n\,\env{p}}{(c_s-\Gamma)}\,\frac{1}{(1+\env{D}/\pla{D_0})}+\pla{b}\,\env{L_T}</div><p><b>The pore rule.</b> Read it in four parts. Faster photosynthesis opens the pores. More CO₂ at the surface closes them. Drier air closes them: <span class="m">\env{D}</span> is the vapour pressure deficit, and at <span class="m">\env{D}=\pla{D_0}</span> the opening is halved. The last term is a small leak that never closes.</p>
+<div class="eq" data-n="Eq. 13, Ball et al. (1987)">g_c=\pla{m}\,\frac{A_n\,\env{h_s}\,\env{p}}{c_s}+\pla{b}\,\env{L_T}</div><p><b>The alternative pore rule.</b> The same idea with relative humidity <span class="m">\env{h_s}</span> as the measure of dryness, and without <span class="m">\Gamma</span>.</p>
+<div class="eq" data-n="Eq. 16">\frac{c_s-c_i}{\env{p}}\,\frac{g_c}{1.6}=A_n</div><p><b>Leaf surface to inside.</b> Again flux = difference × conductance. The 1.6 is there because <span class="m">g_c</span> is for water vapour, and CO₂ diffuses 1.6 times more slowly.</p>
+</div>
+<div class="two" style="gap:28px;margin-top:26px">
+<div class="fig" style="margin:0"><h4>The loop, close up</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Demand</span><span><i style="--c:var(--blue)"></i>Supply</span><span><i style="--c:var(--now)"></i>Path of the calculation</span></p>
+<svg id="s4a" height="320" role="img" aria-label="The calculation starts from a first guess and moves between the two curves until it reaches their crossing point"></svg>
+<div class="ctl" id="c4a" data-k="g0"></div></div>
+<div class="fig" style="margin:0"><h4>The same four rounds as numbers</h4>
+<div id="rt"></div>
+<p class="note" style="margin-top:12px">The first guess here is bad on purpose, so that you can see the correction. <span id="t4a"></span></p></div>
+</div>
+<h3>Why it settles so fast: photosynthesis cancels out</h3>
+<p>Put Eq. 14 into Eq. 16 and leave out the small leak. <span class="m">A_n</span> is on both sides, and it disappears:</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 14 and 16 combined">c_s-c_i\;\approx\;\frac{1.6}{\pla{m}}\left(1+\frac{\env{D}}{\pla{D_0}}\right)(c_s-\Gamma)</div><p>So the pore rule fixes the drop from <span class="m">c_s</span> to <span class="m">c_i</span>, whatever the rate of photosynthesis. Only the dryness of the air changes it. This is why the supply curve is so steep, and why four rounds are enough. It leans to the left only because fast photosynthesis also lowers <span class="m">c_s</span> (Eq. 15).</p>
+</div>
+<p><b>This is the key to the whole model.</b> The CO₂ in the air and the humidity set the CO₂ inside the leaves. That CO₂, with light and temperature, sets photosynthesis. Photosynthesis then sets how open the pores must be. You can see it in the daytime examples at the top of the page: photosynthesis changes fourfold, but <span class="m">c_i</span> stays between 61% and 78% of the CO₂ in the air.</p>
+<div class="two" style="gap:28px;margin-top:26px">
+<div class="fig" style="margin:0"><h4>The humidity term in the two pore rules</h4>
+<p class="lg"><span><i style="--c:var(--blue)"></i>Leuning: 1/(1 + D/D₀)</span><span><i style="--c:var(--amber)"></i>Ball et al.: relative humidity</span></p>
+<svg id="s4b" height="290" role="img" aria-label="The humidity term of both pore rules against relative humidity"></svg>
+<div class="ctl" id="c4b" data-k="rh T"></div></div>
+<div>
+<p>A higher value means more open pores. Below 13 °C, Leuning's term is higher at every humidity, because cold air can hold little water and so <span class="m">D</span> is small. At 22 °C it is higher only when humidity is below 57%. In the paper, Leuning's term was higher for most of the season. That gave about 10% more evaporation than the rule of Ball et al.</p>
+<h3 style="margin-top:22px">What the climate model does with the result</h3>
+<p>Water vapour must pass two resistances in a row: the pores and the air above them. In its standard form (not printed in the paper), evaporation is</p>
+<div class="eq" data-n="Standard form">\lambda E=\frac{\rho\,c_p}{\gamma}\;\frac{e_s(\env{T_c})-\env{e_a}}{r_a+r_c}@@r_c=\frac{1}{g_c}</div>
+<p style="margin-top:12px">Energy that is not used for evaporation heats the air. The new leaf temperature and soil moisture then go back to Step 1.</p>
+</div>
+</div>
+<div class="now" id="n4"></div>
+</section>
+
+<section class="band" id="jarvis" style="background:var(--tint)">
+<h2>The older rule that this replaces</h2>
+<p class="src">Eqs. 1 and 2, a Jarvis formulation</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 1">r_c=\pla{r_{min}}\;f_1(\env{S})\;f_2(\env{\Delta e})\;f_3(\env{w})\;f_4(\env{T_a})</div><p>Start from the lowest resistance that the crop can have. Multiply it by a penalty for each bad condition. In good conditions, every <span class="m">f</span> is 1. A higher resistance means more closed pores.</p>
+</div>
+<div class="four">
+<div class="fig" style="margin:0"><h4>Too little sun</h4><svg id="j1" height="210" role="img" aria-label="Penalty against sunlight"></svg><p class="note" style="margin-top:8px"><span class="m">f_1=\max(1,\tfrac{500}{\env{S}}-1.5)</span><br>Starts below 200 W m⁻²</p></div>
+<div class="fig" style="margin:0"><h4>Dry air</h4><svg id="j2" height="210" role="img" aria-label="Penalty against vapour pressure deficit"></svg><p class="note" style="margin-top:8px"><span class="m">f_2=\max(1,\tfrac{\env{\Delta e}}{5})</span><br>Starts above 5 mbar</p></div>
+<div class="fig" style="margin:0"><h4>Dry soil</h4><svg id="j3" height="210" role="img" aria-label="Penalty against soil suction"></svg><p class="note" style="margin-top:8px"><span class="m">f_3=\max(1,\tfrac{\env{w}}{40})</span><br>Starts above 40 m of suction</p></div>
+<div class="fig" style="margin:0"><h4>Too hot or too cold</h4><svg id="j4" height="210" role="img" aria-label="Penalty against air temperature"></svg><p class="note" style="margin-top:8px"><span class="m">f_4=1</span> or <span class="m">\tfrac{5000}{\pla{r_{min}}}</span><br>Pores shut outside 0 to 40 °C</p></div>
+</div>
+<p id="tj" style="margin-top:18px"></p>
+<p><b>What is missing:</b> there is no photosynthesis and no CO₂ in this rule. So it gives no carbon flux, and it cannot respond to rising CO₂. At this site it kept the pores too closed: the season's evaporation was 25% below the observations (66.9 against 89.3 W m⁻²).</p>
+</section>
+
+<section class="band" id="plants">
+<h2>Step 5. What the plants breathe out</h2>
+<p class="src">Eqs. 17 to 23, once a day (leaf respiration runs every 30 minutes)</p>
+<p>Plants burn part of their sugar for two purposes: to stay alive, and to grow.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 17">R_a=R_m+R_g@@R_m=R_{mL}+R_{mS}+R_{mR}</div><p><b>Autotrophic respiration</b> is maintenance plus growth. Maintenance is the sum for leaves, stem and roots.</p>
+<div class="eq" data-n="Eqs. 21 and 22">R_{mS}=\pla{\beta_N}\,\frac{\env{C_S}}{\pla{S_S}}\,f_{20}(Q_{10})@@R_{mR}=\pla{\beta_N}\,\frac{\env{C_R}}{\pla{S_R}}\,f_{20}(Q_{10})</div><p><b>Stem and roots.</b> Carbon divided by the C:N ratio gives nitrogen. Nitrogen is mostly protein, and protein costs energy to maintain. One kilogram of nitrogen respires 0.218 kg of carbon per day at 20 °C.</p>
+<div class="eq" data-n="Eq. 23">f_{20}(Q_{10})=Q_{10}^{\,(T-20)/10}@@Q_{10}=3.22-0.046\,T</div><p><b>Warmth speeds it up,</b> but the sensitivity itself falls as it gets warmer: from 2.8 at 10 °C to 1.8 at 30 °C.</p>
+<div class="eq" data-n="Eq. 18, never below zero">R_g=\pla{\alpha_g}\,(A_{canopy,stressed}-R_m)</div><p><b>Growth.</b> Building new tissue costs 35% of what is left after maintenance (<span class="m">\pla{\alpha_g}=0.35</span>).</p>
+<div class="eq" data-n="Eq. 19, with the stressed rate (see Misprints)">NPP=A_{canopy,stressed}-R_m-R_g</div><p><b>Net primary productivity.</b> The carbon that becomes new plant.</p>
+</div>
+</section>
+
+<section class="band" id="microbes" style="padding-top:0">
+<h2>Step 6. What the soil breathes out</h2>
+<p class="src">Eqs. 24 to 30, once a day</p>
+<p>Microbes eat dead plant material (litter, <span class="m">D</span>) and old soil carbon (humus, <span class="m">H</span>). Both equations have the same form: base rate × carbon in the pool × temperature × moisture.</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 24 to 26">\begin{aligned}R_{hD}&amp;=\pla{\beta_D}\,\env{C_D}\;f_{15}(Q_{10})\;f_D(\psi)\\R_{hH}&amp;=\pla{\beta_H}\,\env{C_H}\;f_{15}(Q_{10})\;f_H(\psi)\\R_h&amp;=R_{hD}+R_{hH}\end{aligned}</div><p><b>Heterotrophic respiration.</b> At 15 °C and good moisture, litter loses 5% of its carbon per year and soil carbon loses 3.7%. Twice the carbon gives twice the CO₂, like a constant death rate per head.</p>
+<div class="eq" data-n="Eq. 28">f_{15}(Q_{10})=Q_{10}^{\,(T-15)/10}@@Q_{10}=\exp\!\left[2.04\left(1-\frac{T}{36.9}\right)\right]</div><p><b>Temperature.</b> The same form as in Step 5, but starting from 15 °C. The sensitivity is about 4.4 at 10 °C and 2.5 at 20 °C.</p>
+<div class="eq" data-n="Eq. 27">T_D=\pla{x}\,\env{T_{soil1}}+(1-\pla{x})\,\env{T_R}</div><p><b>Litter temperature</b> is halfway (<span class="m">\pla{x}=0.5</span>) between the top soil layer and the root zone. Soil carbon uses the root temperature.</p>
+<div class="eq" data-n="Eq. 30">\psi=\env{\psi_{sat}}\left(\frac{\env{\theta}}{\env{\theta_{sat}}}\right)^{-\env{c}}</div><p><b>Suction.</b> How hard the soil holds its water. It rises very steeply as the soil dries. The three constants depend on the soil type.</p>
+<div class="eq" data-n="Eq. 29">f_H(\psi)=\begin{cases}1-0.5\,\dfrac{\log 0.04-\log\psi}{\log 0.04-\log\psi_{sat}}&amp;\text{wet: }\psi\lt 0.04\\[8pt]1&amp;0.04\text{ to }0.06\text{ MPa}\\[4pt]1-\dfrac{\log\psi-\log 0.06}{\log 100-\log 0.06}&amp;\text{dry: up to }100\\[8pt]0&amp;\psi>100\end{cases}</div><p><b>Moisture.</b> Microbes need water and air. They work best at 0.04 to 0.06 MPa. In drier soil, activity falls with the logarithm of suction. In saturated soil there is little oxygen, so activity falls to half. Litter lies in the open air, so <span class="m">f_D</span> has no penalty on the wet side.</p>
+</div>
+<div class="two" style="gap:28px;margin-top:26px">
+<div class="fig" style="margin:0"><h4>Temperature factor</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Stem and roots, f₂₀</span><span><i style="--c:var(--viol)"></i>Litter and soil carbon, f₁₅</span></p>
+<svg id="s6a" height="280" role="img" aria-label="Temperature factors for plants and soil"></svg></div>
+<div class="fig" style="margin:0"><h4>Moisture factor</h4>
+<p class="lg"><span><i style="--c:var(--viol)"></i>Soil carbon</span><span><i class="d" style="--c:var(--amber)"></i>Litter</span></p>
+<svg id="s6b" height="280" role="img" aria-label="Moisture factors for soil carbon and litter"></svg></div>
+</div>
+<div class="ctl" id="c6" data-k="td be"></div>
+</section>
+
+<style>
+.li{margin:0;padding-left:20px}.li li{margin:3px 0}
+.bars{margin:20px 0 0;display:grid;gap:7px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;font-size:16px;line-height:1.35}
+.bars span{display:block;position:relative;height:22px}.bars em{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c);min-width:2px}
+.bars strong{position:absolute;top:0;line-height:22px;padding-left:7px;white-space:nowrap;font-size:15px}
+@media(min-width:640px){.bars div{grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:center}}
+.pool td:nth-child(2){min-width:230px}
+</style>
+<section class="band" id="net" style="padding-top:0">
+<h2>Step 7. Add it up: net exchange and five pools</h2>
+<p class="src">Eq. 31 and Fig. 1</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 31">NEE=A_{canopy,stressed}-R_a-R_h</div><p><b>Net ecosystem exchange.</b> What the whole field takes from the air. In this paper a positive number means uptake. Many other papers use the opposite sign.</p>
+</div>
+<div class="fig"><h4>One day in early May, in g of carbon per m²</h4>
+<div class="bars" id="bars"></div>
+<div class="ctl" id="c7" data-k="td be"></div>
+<p class="note" id="t7" style="margin-top:10px"></p></div>
+<h3>The system behind the steps</h3>
+<p>Steps 1 to 6 give the rates in five balance equations, one for each carbon pool. <span class="m">A_{stem}</span> and <span class="m">A_{roots}</span> are the sugar sent from the leaves to the stem and roots. The <span class="m">D</span> terms are dead material.</p>
+<div class="scroll"><table class="pool"><thead><tr><th>Pool</th><th>Balance</th></tr></thead><tbody>
+<tr><td>Leaves</td><td><span class="m">\dot C_L=A-R_{gL}-R_{mL}-A_{stem}-A_{roots}-D_L</span></td></tr>
+<tr><td>Stem</td><td><span class="m">\dot C_S=A_{stem}-R_{gS}-R_{mS}-D_S</span></td></tr>
+<tr><td>Roots</td><td><span class="m">\dot C_R=A_{roots}-R_{gR}-R_{mR}-D_R</span></td></tr>
+<tr><td>Litter</td><td><span class="m">\dot C_D=D_L+D_S+D_R-R_{hD}-C_{D\to H}</span></td></tr>
+<tr><td>Soil carbon</td><td><span class="m">\dot C_H=C_{D\to H}-R_{hH}</span></td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Add the five lines and all transfers between pools cancel. What remains is photosynthesis minus all respiration, which is NEE.</p>
+<p><b>In this paper the pools do not move.</b> Leaf area, biomass and soil carbon come from field measurements, and the rules for sending sugar and dropping leaves are switched off. So the paper tests the rates in these equations. It does not test how the system behaves over many years.</p>
+</section>
+
+<section class="band" id="kind" style="background:var(--tint)">
+<h2>Which parts are mechanism, and which are fitted?</h2>
+<p>The leaf chemistry and the diffusion follow from known processes. The link between photosynthesis and the pores does not. It is a regression: the paper says that <span class="m">m</span> and <span class="m">D_0</span> are empirical.</p>
+<div class="two" style="gap:10px 40px">
+<div><h3 style="margin-top:10px">From physics, chemistry or bookkeeping</h3><ul class="li"><li>Enzyme and light limits (Eqs. A.1, A.2)</li><li>Diffusion through air and pores (Eqs. 15, 16)</li><li>Light that fades with depth (Eqs. 4, 7, 8)</li><li>The carbon balance (Eq. 31, Fig. 1)</li></ul></div>
+<div><h3 style="margin-top:10px">Fitted to data, or assumed</h3><ul class="li"><li>Both pore rules, and the older rule (Eqs. 1, 2, 13, 14)</li><li>All temperature factors (Eqs. A.4 to A.6, 23, 28)</li><li>The export limit (Eq. A.3), and nitrogen that follows the light (Eq. 6)</li><li>Drought and soil moisture factors (Eqs. 11, 29, 30)</li><li>Respiration per unit of enzyme, nitrogen or carbon (Eqs. 20 to 22, 25, 26)</li></ul></div>
+</div>
+<p class="eco" style="margin-top:14px"><b>In ecology terms:</b> this is the question of transferability. In a climate outside the data, the fitted shapes are the first place to look for trouble.</p>
+</section>
+
+<section class="band hero" id="care">
+<h2>Where the printed equations need care</h2>
+<p>If you code the model or compare it with other papers, these points can mislead you.</p>
+<style>.care{margin:0;padding:0;list-style:none;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}@media(min-width:780px){.care{grid-template-columns:repeat(2,minmax(0,1fr))}}.care li{border-top:2px solid var(--ink);padding-top:9px;font-size:16px;line-height:1.55}.care b{display:block}.hero .e,.hero .p{color:inherit}</style>
+<ul class="care">
+<li><b>Eq. 20: leaf respiration is per leaf area</b>But Eq. 12 subtracts it from a whole canopy. It must first be multiplied by <span class="m">f_{scale}</span>, as on this page. The <a href="https://gmd.copernicus.org/articles/9/323/2016/gmd-9-323-2016.html">2016 description of the model</a> does this in its Eq. A24.</li>
+<li><b>Eqs. 13 and 14: the unit of conductance</b>The paper prints µmol CO₂ m⁻² s⁻¹. Eq. 16 divides <span class="m">g_c</span> by 1.6, so it must be a conductance for water vapour. And <span class="m">b=0.01</span> matters only in mol m⁻² s⁻¹. So put <span class="m">A_n</span> in mol, not µmol.</li>
+<li><b>Eq. 9: the scattering term</b>The paper prints <span class="m">(1-\varpi^2)</span>. The usual form, from Goudriaan (1977), is <span class="m">\sqrt{1-\varpi}</span> (see <a href="http://www.esalq.usp.br/lepse/imgs/conteudo_thumb/Optics-of-vegetation-implications-for-the-radiation-balance-and-photosynthetic-performance.pdf">Anisimov and Fukshansky 1997</a>). So this is probably a misprint. The effect on <span class="m">k_b</span> is 6%.</li>
+<li><b>Light for sunlit leaves</b>The paper gives them only the direct light. Real sunlit leaves also receive diffuse light, and the <a href="https://cccma.gitlab.io/classic/photosynCanopyConduct_8f90.html">code of the later model</a> gives them both. This page follows the paper, so its two-leaf canopy is too dark on cloudy hours.</li>
+<li><b>Eq. 28: soil respiration peaks at 26 °C</b>This <span class="m">Q_{10}</span> formula gives the sensitivity at one temperature, from a curve that peaks at 36.9 °C. The model uses it for the whole step from 15 °C to <span class="m">T</span>. That moves the peak to 26 °C, and at 25 °C the result is about a quarter lower.</li>
+<li><b>Table 1: two labels are exchanged</b><span class="m">T_{low}=-3</span> °C is the lower limit and <span class="m">T_{up}=42</span> °C is the upper one. The table says the opposite.</li>
+<li><b>Eq. 19: missing word</b>NPP is printed with <span class="m">A_{canopy}</span>. It should be the drought-stressed value, as in Eqs. 18 and 31.</li>
+<li><b>Section 4.2: exchanged numbers and a unit</b>The text there connects Eq. 13 with vapour pressure deficit and Eq. 14 with relative humidity. It is the other way round. It also prints resistance in s mm⁻¹, where only s m⁻¹ makes sense.</li>
+</ul>
+<h3>Values that this page had to assume</h3>
+<p>The curves use the paper's equations with the wheat values of Table 1. The paper does not print some inputs, so these are typical values: aerodynamic conductance 1 mol m⁻² s⁻¹, air pressure 98 kPa, CO₂ of 364 ppm (about the level of 1997), and soil constants for silty clay loam from Clapp and Hornberger (1978). In the full model, the land surface scheme calculates leaf temperature and soil moisture. Here you set them. For the day in Step 7, photosynthesis and biomass are read from the paper's Figs. 10a and 4.</p>
+</section>
+
+<section class="band" id="symbols">
+<h2>Main symbols</h2>
+<div class="sy" id="sy"></div>
+<p class="src" style="margin-top:22px">Paper: V.K. Arora (2003), Simulating energy and carbon fluxes over winter wheat using coupled land surface and terrestrial ecosystem models. Agricultural and Forest Meteorology 118, 21–47. <a href="https://doi.org/10.1016/S0168-1923(03)00073-X">doi.org/10.1016/S0168-1923(03)00073-X</a></p>
+</section>
+<div id="tip" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+{
+/* ---------- the model, equation by equation ---------- */
+const P={kn:.43,chi:-.3,w:.15,al:.08,m:11,b:.01,D0:1500,Tlow:-3,Tup:42,ag:.35,bN:.218,SS:50,SR:50,bD:.05/365,bH:.037/365,p:98000,gb:1,psat:.0035,tsat:.477,c:7.75};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const f25=(q,T)=>q**((T-25)/10);
+const esat=T=>610.8*Math.exp(17.27*T/(T+237.3));
+function bio(T,V){
+  const Oa=.209*P.p,Gam=Oa/(2*2600*f25(.57,T)),Kc=30*f25(2.1,T),Ko=3e4*f25(1.2,T);
+  const hot=1+Math.exp(.3*(T-P.Tup)),cold=1+Math.exp(.3*(P.Tlow-T));
+  return{Oa,Gam,Kc,Ko,half:Kc*(1+Oa/Ko),Vm:V*f25(2,T)/(hot*cold)};
+}
+function leaf(ci,I,B,w=P.w){
+  const Jc=B.Vm*(ci-B.Gam)/(ci+B.half),Je=P.al*(1-w)*I*(ci-B.Gam)/(ci+2*B.Gam),Js=.5*B.Vm;
+  return{Jc,Je,Js,A:Math.min(Jc,Je,Js)};
+}
+function sunK(mu){
+  const f1=.5-.633*P.chi-.33*P.chi**2,f2=.877*(1-2*f1),G=f1+f2*mu;
+  return{f1,f2,G,kb:G/mu*(1-P.w**2)};
+}
+function scale(L,kb){
+  const k=P.kn,all=(1-Math.exp(-k*L))/k,sun=(1-Math.exp(-(k+kb)*L))/(k+kb);
+  return{all,sun,sha:all-sun};
+}
+function setup(s){
+  const B=bio(s.T,s.V),mu=Math.sin(s.el*Math.PI/180),K=sunK(mu),F=scale(s.L,K.kb),be=s.be/100,G=2*be-be*be;
+  const ca=s.co*1e-6*P.p,D=esat(s.T)*(1-s.rh/100),RmL=.015*s.V*F.all;
+  return{B,mu,K,F,be,G,ca,D,RmL,s};
+}
+function gross(E,ci){
+  const s=E.s,big=leaf(ci,s.I,E.B),sun=leaf(ci,s.I*(1-s.fd/100),E.B,0),sha=leaf(ci,s.I*s.fd/100,E.B,0);
+  const one=big.A*E.F.all,two=sun.A*E.F.sun+sha.A*E.F.sha;
+  return{big,sun,sha,one,two,A:s.leaf==='two'?two:one};
+}
+const demand=(E,ci)=>gross(E,ci).A*E.G-E.RmL;
+const green=(E,ci)=>ci<E.B.Gam?NaN:demand(E,ci);
+function pores(E,An){
+  const s=E.s,A=An*1e-6,cs=E.ca-1.4*A*P.p/P.gb,leak=P.b*s.L;
+  const g=s.rule==='ball'?P.m*A*s.rh/100*P.p/cs:P.m*A*P.p/((cs-E.B.Gam)*(1+E.D/P.D0));
+  const gc=Math.max(g+leak,leak);
+  return{cs,gc,ci:cs-1.6*A*P.p/gc};
+}
+function rounds(E,ci0,n){
+  const r=[];let ci=ci0;
+  for(let i=0;i<n;i++){const An=demand(E,ci),q=pores(E,An);r.push({ci,An,cs:q.cs,gc:q.gc,next:q.ci});ci=q.ci}
+  return r;
+}
+function solve(s){
+  const E=setup(s),r=rounds(E,.7*E.ca,60).pop(),g=gross(E,r.next);
+  const h=1e-3,slope=(pores(E,demand(E,r.next+h)).ci-pores(E,demand(E,r.next-h)).ci)/(2*h);
+  return{E,ci:r.next,An:r.An,cs:r.cs,gc:r.gc,g,slope,rc:1/(r.gc*8.314*(s.T+273.15)/P.p)};
+}
+const q20=T=>3.22-.046*T,f20=T=>q20(T)**((T-20)/10),q15=T=>Math.exp(2.04*(1-T/36.9)),f15=T=>q15(T)**((T-15)/10);
+const lg=Math.log10;
+const fH=y=>y>100?0:y>.06?1-(lg(y)-lg(.06))/(lg(100)-lg(.06)):y>=.04?1:1-.5*(lg(.04)-lg(y))/(lg(.04)-lg(P.psat));
+const fD=y=>y<.06?1:fH(y);
+const tw=P.tsat*(P.psat*102/150)**(1/P.c),tf=P.tsat*(P.psat*102/3.4)**(1/P.c);
+const suction=be=>P.psat*((tw+be*(tf-tw))/P.tsat)**-P.c;
+function dayBudget(An,Cs,Cr,Ch,Cd,T,y){
+  const RS=1000*P.bN*Cs/P.SS*f20(T),RR=1000*P.bN*Cr/P.SR*f20(T),Rg=Math.max(0,P.ag*(An-RS-RR)),NPP=An-RS-RR-Rg;
+  const RD=1000*P.bD*Cd*f15(T)*fD(y),RH=1000*P.bH*Ch*f15(T)*fH(y);
+  return{An,RS,RR,Rg,NPP,RD,RH,NEE:NPP-RD-RH};
+}
+
+/* ---------- state ---------- */
+const $=i=>document.getElementById(i);
+const DEF={I:1500,fd:25,T:22,rh:50,be:70,co:364,L:5,V:93,el:64,g0:10,td:18,leaf:'big',rule:'leu'};
+let S={...DEF},pick=0;
+const K={I:['Light (PAR)','µmol m⁻² s⁻¹',0,2000,10],T:['Leaf temperature','°C',-5,45,.5],rh:['Relative humidity','%',10,100,1],be:['Usable soil water (β)','%',0,100,1],co:['CO₂ in the air','ppm',200,1000,4],L:['Leaf area index','m² per m²',.2,6,.1],V:['Enzyme capacity (Vmax)','µmol m⁻² s⁻¹',53,200,1],fd:['Diffuse share of the light','%',5,100,1],el:['Sun height above horizon','°',10,75,1],g0:['First guess for cᵢ','Pa',5,45,.5],td:['Average temperature','°C',0,40,.5]};
+const f=(x,d=1)=>(+x).toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const v=(a,b)=>`<i>${a}</i>`+(b?`<sub>${b}</sub>`:'');
+const pct=x=>(x>=0?'+':'−')+Math.abs(Math.round(x))+'%';
+const nice=x=>[10,20,30,40,50,60,80,100,120,150,200,250,300,400,500].find(n=>n>=x)||600;
+const ticks=(a,b,n=5)=>{const r=(b-a)/n,m=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=r*.999),o=[];for(let t=Math.ceil(a/s)*s;t<=b+1e-9;t+=s)o.push(+t.toFixed(6));return o};
+
+/* ---------- charts ---------- */
+const R={};
+function plot(id,o){
+  const el=$(id),W=Math.max(150,el.clientWidth),H=+el.getAttribute('height'),l=o.l??38,r=12,t=o.yl?28:10,b=44;
+  const q=o.log?lg:x=>x,x0=q(o.x[0]),x1=q(o.x[1]),X=x=>l+(q(x)-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(y-o.y[0])/(o.y[1]-o.y[0])*(H-t-b);
+  const n=Math.max(2,Math.min(6,Math.floor((W-l)/62))),xt=o.xt||ticks(o.x[0],o.x[1],n),yt=o.yt||ticks(o.y[0],o.y[1],4);
+  let s=`<defs><clipPath id="${id}k"><rect x="${l}" y="${t-2}" width="${W-l-r}" height="${H-t-b+3}"/></clipPath><pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="6" fill="var(--now)"/></pattern></defs>`;
+  for(const y of yt)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" class="g${y===0||y===o.y[0]?' z':''}"/><text x="${l-7}" y="${Y(y)+4.5}" text-anchor="end" class="k">${o.yf?o.yf(y):f(y,y%1?(y*10%1?2:1):0)}</text>`;
+  for(const x of xt)s+=`<text x="${X(x)}" y="${H-b+19}" text-anchor="middle" class="k">${o.xf?o.xf(x):f(x,x%1?1:0)}</text>`;
+  if(o.yl)s+=`<text x="0" y="13" class="k">${o.yl}</text>`;
+  s+=`<text x="${W-r}" y="${H-5}" text-anchor="end" class="k">${o.xl}</text><g clip-path="url(#${id}k)">`;
+  const path=L=>{let d='',up=1;const pts=L.pts||Array.from({length:181},(_,i)=>{const u=x0+(x1-x0)*i/180,x=o.log?10**u:u;return[x,L.f(x)]});for(const[x,y]of pts){if(!isFinite(x+y)){up=1;continue}d+=(up?'M':'L')+X(x).toFixed(1)+' '+Math.max(-400,Math.min(H+400,Y(y))).toFixed(1);up=0}return d};
+  if(o.low)s+=`<path d="${path({f:o.low})}" fill="none" stroke="var(--ink)" stroke-opacity=".16" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for(const L of o.lines)s+=`<path d="${path(L)}" fill="none" stroke="var(--${L.c})" stroke-width="${L.w||2.4}" stroke-linejoin="round" ${L.dash?'stroke-dasharray="6 4"':''} ${L.o?`stroke-opacity="${L.o}"`:''}/>`;
+  if(o.more)s+=o.more(X,Y,W,H);
+  s+='</g>';
+  for(const d of o.dots||[])s+=`<circle cx="${X(d[0]).toFixed(1)}" cy="${Y(d[1]).toFixed(1)}" r="6.5" class="dot"/>`;
+  s+=`<line class="hair" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-width="1" visibility="hidden"/>`;
+  el.innerHTML=s;R[id]={o,X,l,r,W,x0,x1};
+}
+function hover(ev){
+  const el=ev.currentTarget,c=R[el.id],tip=$('tip');if(!c||!c.o.tip)return;
+  const bx=el.getBoundingClientRect(),px=ev.clientX-bx.left,h=el.querySelector('.hair');
+  if(px<c.l||px>c.W-c.r){leave(ev);return}
+  const u=c.x0+(px-c.l)/(c.W-c.l-c.r)*(c.x1-c.x0),x=c.o.log?10**u:u;
+  h.setAttribute('x1',px);h.setAttribute('x2',px);h.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${c.o.tip(x)}</b>`+c.o.lines.filter(L=>L.n&&L.f&&isFinite(L.f(x))).map(L=>`<div style="--c:var(--${L.c})"><i></i><b>${f(L.f(x),c.o.d??1)}</b>${L.n}</div>`).join('');
+  tip.style.display='block';const w=tip.offsetWidth;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,ev.clientX+14))+'px';tip.style.top=Math.max(8,ev.clientY-tip.offsetHeight-14)+'px';
+}
+function leave(ev){$('tip').style.display='none';ev.currentTarget.querySelector('.hair')?.setAttribute('visibility','hidden')}
+
+/* ---------- the leaf drawing ---------- */
+function drawLeaf(M){
+  const el=$('leafpic'),nx=$('cross'),side=nx.getBoundingClientRect().left>el.getBoundingClientRect().right,W=Math.max(270,el.clientWidth),H=side?Math.max(330,Math.round(nx.previousElementSibling.offsetHeight+8+292)):330,y0=156,cx=Math.round(W*.45),hw=3.5+15*Math.min(1.15,M.gc)**.6;
+  const c={air:'light-dark(#d9eaf8,#1a2c3d)',ins:'light-dark(#e7f3da,#1d3020)',cell:'light-dark(#b4d99b,#3c6b45)',guard:'light-dark(#2f8f4e,#58b878)',meso:'light-dark(#8fc77a,#4a8a55)',chl:'light-dark(#2f7d38,#a5e0a8)'};
+  let s=`<defs><clipPath id="lk"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#lk)"><rect width="${W}" height="${H}" fill="${c.air}"/><rect y="${y0}" width="${W}" height="${H-y0}" fill="${c.ins}"/>`;
+  const cw=52,gL=cx-hw-30,gR=cx+hw+30;
+  for(let x=gL-3;x>-cw;x-=cw)s+=`<rect x="${x-cw+3}" y="${y0}" width="${cw-3}" height="34" rx="9" fill="${c.cell}"/>`;
+  for(let x=gR+3;x<W;x+=cw)s+=`<rect x="${x}" y="${y0}" width="${cw-3}" height="34" rx="9" fill="${c.cell}"/>`;
+  s+=`<rect x="${cx-hw}" y="${y0-1}" width="${2*hw}" height="40" fill="${c.ins}"/><rect x="${cx-hw}" y="${y0-1}" width="${2*hw}" height="18" fill="${c.air}"/>`;
+  for(const[g,k]of[[cx-hw-15,1],[cx+hw+15,-1]])s+=`<ellipse cx="${g}" cy="${y0+18}" rx="15" ry="23" fill="${c.guard}"/><ellipse cx="${g-k*3}" cy="${y0+18}" rx="5" ry="10" fill="${c.ins}" opacity=".55"/>`;
+  const cell=(x,y)=>{s+=`<ellipse cx="${x}" cy="${y}" rx="27" ry="21" fill="${c.meso}"/>`;for(const[a,b]of[[-13,-7],[3,-12],[14,1],[-5,8],[-17,5],[10,11]])s+=`<ellipse cx="${x+a}" cy="${y+b}" rx="4.6" ry="3" fill="${c.chl}"/>`};
+  for(let x=24;x<W+20;x+=59)cell(x,H-16);
+  for(let x=cx+74;x<W+20;x+=59)cell(x,H-60);
+  if(H>370)for(let x=24;x<cx-60;x+=59)cell(x,H-60);
+  const A=Math.min(7,1.6+Math.abs(M.An)/14),w2=Math.min(7,1.4+4*M.gc),ax=cx-hw*.42,wx=cx+hw*.42,up=M.An<0;
+  const ar=(x,a,b,w,col)=>{const d=a<b?1:-1,h=6+w;s+=`<path d="M${x} ${a}V${b-d*h}" stroke="${col}" stroke-width="${w}" fill="none"/><path d="M${x-h*.72} ${b-d*h}h${h*1.44}L${x} ${b}z" fill="${col}"/>`};
+  up?ar(ax,y0+92,62,A,'var(--green)'):ar(ax,62,y0+92,A,'var(--green)');ar(wx+3,y0+66,40,w2,'var(--blue)');
+  s+='</g>';
+  const T=(x,y,a,b,e)=>{s+=`<text x="${x}" y="${y}" class="k" style="fill:var(--ink)" ${e?'text-anchor="end"':''}>${a}</text><text x="${x}" y="${y+19}" class="kb" ${e?'text-anchor="end"':''}>${b}</text>`};
+  T(12,26,'In the air',f(M.E.ca)+' Pa');T(12,112,'At the surface',f(M.cs)+' Pa');T(12,y0+66,'Inside',f(M.ci)+' Pa');
+  s+=`<text x="${ax-10-A}" y="58" class="k" text-anchor="end" style="fill:var(--ink)">CO₂</text><text x="${wx+16+w2}" y="52" class="k" style="fill:var(--ink)">water vapour</text>`;
+  const rx=Math.max(gR+14,W-138);
+  T(rx,112,'Pore opening',`g<tspan dy="3" font-size="11">c</tspan><tspan dy="-3"> = ${f(M.gc,2)}</tspan>`);
+  T(rx,y0+58,'Photosynthesis',`A<tspan dy="3" font-size="11">n</tspan><tspan dy="-3"> = ${f(M.An)}</tspan>`);
+  el.setAttribute('height',H);el.innerHTML=s;
+}
+
+/* ---------- words for the examples ---------- */
+const PRE=[
+['Sunny noon',{},()=>'A sunny noon in May with moist soil. The enzyme is the limit. The pores keep the CO₂ inside the leaves at '+Math.round(100*N.ci/N.E.ca)+'% of the level in the air.'],
+['Cloudy',{I:300,fd:90},()=>'Light is now the limit, so the green curve is low and flat. The blue curve does not move at all. Photosynthesis is slower, so the pores need to open less.'],
+['Cold',{T:5},()=>'The cold enzyme is slow, and sugar export becomes the limit. The green curve is low and flat. Cold air has a small deficit, so the blue curve moves a little to the right.'],
+['Hot',{T:36},()=>'The enzyme is faster, but it wastes more and needs more CO₂ (Γ and K<sub>c</sub> have risen). Hot air at the same relative humidity is also much drier, so the blue curve moves left.'],
+['Dry air',{rh:20},()=>'Only the blue curve moves. The pores close partly, so less CO₂ gets inside. Photosynthesis falls much less than conductance does.'],
+['Dry soil',{be:20},()=>'The drought factor falls from 0.91 to 0.36 (Step 3), so the green curve shrinks. The pores close because photosynthesis has fallen. The soil does not act on them directly.'],
+['Double CO₂',{co:728},()=>'The blue curve moves right, because there is more CO₂ outside. Photosynthesis rises, and the pores still close partly. The older rule (after Step 4) cannot do this.'],
+['Young crop',{L:1},()=>'One square metre of leaves in place of five. Photosynthesis and conductance shrink together, and the CO₂ inside changes little.'],
+['Night',{I:0},()=>'Without light, only leaf respiration is left, so photosynthesis is negative. The pores keep their small leak, and CO₂ leaves the leaf.']];
+
+/* ---------- draw everything ---------- */
+let N;
+const LIM={Jc:'the enzyme limit',Je:'the light limit',Js:'the export limit'},which=g=>g.A===g.Jc?'Jc':g.A===g.Je?'Je':'Js';
+function supply(E,top){const o=[];for(let a=-6;a<=top;a+=.5){const q=pores(E,a);if(q.cs-E.B.Gam<1.2||q.ci<0)break;o.push([q.ci,a])}return o}
+const inv=(E,x)=>{const s=supply(E,160);for(let i=1;i<s.length;i++){const[a,b]=[s[i-1],s[i]];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return a[1]+(x-a[0])/(b[0]-a[0])*(b[1]-a[1])}return NaN};
+function drawTop(M){
+  drawLeaf(M);
+  const E=M.E,same=!Object.keys(DEF).some(k=>!['g0','td'].includes(k)&&S[k]!==DEF[k]),xm=Math.max(40,Math.ceil(1.1*Math.max(E.ca,M.ci)/10)*10),ym=nice(Math.max(60,M.An*1.25));
+  const lines=[];
+  if(!same)lines.push({pts:supply(N.E,ym+5),c:'blue',w:2,o:.28},{f:x=>green(N.E,x),c:'green',w:2,o:.28});
+  lines.push({pts:supply(E,ym+5),f:x=>inv(E,x),c:'blue',w:3,n:'supply'},{f:x=>green(E,x),c:'green',w:3,n:'demand'});
+  plot('cross',{x:[0,xm],y:[-6,ym],yt:ticks(0,ym,4),yl:'Net photosynthesis, µmol CO₂ m⁻² s⁻¹',xl:'CO₂ inside the leaves, Pa',lines,dots:[[M.ci,M.An]],tip:x=>`${f(x)} Pa inside`});
+  document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pick));
+  const d=`Photosynthesis is <b>${f(M.An)}</b>${M.An>0?` (${pct(100*(M.An/N.An-1))})`:''} and conductance is <b>${f(M.gc,2)}</b> (${pct(100*(M.gc/N.gc-1))}), compared with the sunny noon.`;
+  $('msg').innerHTML=(pick>=0?PRE[pick][2]():'Your own hour.')+' '+(same?`Photosynthesis is <b>${f(M.An)}</b> µmol m⁻² s⁻¹ and conductance is <b>${f(M.gc,2)}</b> mol m⁻² s⁻¹.`:d+' Faint lines show the sunny noon.');
+}
+function draw1(M){
+  const s=S,B=M.E.B,ci=M.ci,g=leaf(ci,s.I,B),ym=nice(1.25*Math.max(leaf(80,2000,B).A,g.A,20));
+  const L=h=>[{f:x=>h(x).Jc,c:'green',n:'enzyme'},{f:x=>h(x).Je,c:'amber',n:'light'},{f:x=>h(x).Js,c:'viol',n:'export'}],y=[0,ym];
+  const a=x=>leaf(x,s.I,B),b=x=>leaf(ci,x,B),c=x=>leaf(ci,s.I,bio(x,s.V));
+  plot('s1a',{x:[0,80],y,xl:'CO₂ inside, Pa',yl:'Rate of the top leaf',lines:L(a),low:x=>a(x).A,dots:[[ci,g.A]],tip:x=>f(x)+' Pa'});
+  plot('s1b',{x:[0,2000],y,xt:[0,1000,2000],xl:'Light, µmol m⁻² s⁻¹',yl:'Rate of the top leaf',lines:L(b),low:x=>b(x).A,dots:[[s.I,g.A]],tip:x=>f(x,0)+' µmol of light'});
+  plot('s1c',{x:[-5,45],y,xt:[0,20,40],xl:'Leaf temperature, °C',yl:'Rate of the top leaf',lines:L(c),low:x=>c(x).A,dots:[[s.T,g.A]],tip:x=>f(x)+' °C'});
+  let bt=0,bv=-1;for(let T=-5;T<=46;T+=.25){const r=c(T).A;if(r>bv){bv=r;bt=T}}
+  $('t1').innerHTML=s.I>0?`The temperature panel is a thermal performance curve. The enzyme's top speed peaks at 38 °C. With the CO₂ and light of this hour, photosynthesis peaks at about ${f(bt,0)} °C, because Γ and K<sub>c</sub> also rise with temperature.`:'Without light, the light limit is zero, so the lowest of the three limits is zero everywhere.';
+  $('n1').innerHTML=`<h4>This hour <small>rates in µmol CO₂ per m² of leaf per second, pressures in Pa</small></h4>`+[
+   ['Top speed',`${v('V','m')} = ${f(s.V,0)} × ${f(B.Vm/s.V,2)} = ${f(B.Vm)}`],
+   ['Enzyme limit',`${v('J','c')} = ${f(B.Vm)} × (${f(ci)} − ${f(B.Gam)}) / (${f(ci)} + ${f(B.half)}) = ${f(g.Jc)}`],
+   ['Light limit',`${v('J','e')} = 0.08 × 0.85 × ${f(s.I,0)} × (${f(ci)} − ${f(B.Gam)}) / (${f(ci)} + ${f(2*B.Gam)}) = ${f(g.Je)}`],
+   ['Export limit',`${v('J','s')} = 0.5 × ${f(B.Vm)} = ${f(g.Js)}`],
+   ['Smallest of the three',`${v('A','0')} = <b>${f(g.A)}</b>, ${LIM[which(g)]}`]].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+}
+function draw2(M){
+  const E=M.E,s=S,F=E.F,k=P.kn,kb=E.K.kb,g=gross(E,M.ci),L=s.L;
+  {const el=$('s2a'),W=el.clientWidth,H=300,l=38,r=12,t=28,b=44,X=x=>l+x*(W-l-r),Y=y=>t+y/L*(H-t-b);
+   const pt=q=>Array.from({length:61},(_,i)=>{const d=L*i/60;return[X(Math.exp(-q*d)),Y(d)]}),A=pt(k+kb),C=pt(k),j=a=>a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+   let h='';for(const y of ticks(0,L,4))h+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" class="g"/><text x="${l-7}" y="${Y(y)+4.5}" text-anchor="end" class="k">${f(y,y%1?1:0)}</text>`;
+   for(const x of[0,.5,1])h+=`<text x="${X(x)}" y="${H-b+19}" text-anchor="${x===1?'end':'middle'}" class="k">${x*100}%</text>`;
+   h+=`<path d="M${X(0)} ${Y(0)}L${j(A)}L${X(0)} ${Y(L)}z" fill="var(--amber)"/><path d="M${j(A)}L${j(C.slice().reverse())}z" fill="var(--green)" stroke="var(--tint)" stroke-width="2"/>`;
+   h+=`<text x="0" y="13" class="k">Leaf area above this point, m² per m²</text><text x="${W-r}" y="${H-5}" text-anchor="end" class="k">Capacity compared with the top leaf</text>`;el.innerHTML=h}
+  const hi=nice(1.18*Math.max(g.big.A,g.sun.A,g.sha.A,10)),xm=Math.max(.5,F.all*1.04);
+  plot('s2b',{x:[0,xm],y:[0,hi],yl:'Rate of the top leaf, µmol m⁻² s⁻¹',xl:'Scaling factor f',lines:[],more:(X,Y)=>{
+    const a=X(F.sun),z=X(F.all),b=(x,w,h,c)=>w>0&&h>0?`<rect x="${x}" y="${Y(h)}" width="${w}" height="${Y(0)-Y(h)}" fill="${c}"/>`:'';
+    let q=b(X(0),a-X(0)-1,g.sun.A,'var(--amber)')+b(a+1,z-a-1,g.sha.A,'var(--green)');
+    if(g.big.A>g.sha.A+.05)q+=`<rect x="${a+1}" y="${Y(g.big.A)}" width="${z-a-1}" height="${Y(g.sha.A)-Y(g.big.A)}" fill="url(#s2bh)"/>`;
+    if(g.big.A>g.sun.A+.05)q+=`<rect x="${X(0)}" y="${Y(g.big.A)}" width="${a-X(0)-1}" height="${Y(g.sun.A)-Y(g.big.A)}" fill="url(#s2bh)"/>`;
+    return q+`<path d="M${X(0)} ${Y(g.big.A)}H${z}V${Y(0)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>`}});
+  const one=solve({...s,leaf:'big'}).An,two=solve({...s,leaf:'two'}).An,o2=solve({...s,V:200,leaf:'big'}).An/solve({...s,V:200,leaf:'two'}).An,gap=100*(one/two-1);
+  $('t2a').innerHTML=`The coloured area is f<sub>scale</sub> = ${f(F.all,2)}. So ${f(L)} m² of leaves do the work of ${f(F.all,2)} m² of top leaves.`;
+  $('t2b').innerHTML=g.big.A-g.sha.A>.05?`The shaded leaves are short of light, so their block is lower than the dashed line.`:`Both groups have the same limit in this hour, so the two versions agree.`;
+  $('t2c').innerHTML=two>1&&s.I>0?`For this hour, the big leaf is ${pct(gap)} with V<sub>max</sub> = ${f(s.V,0)}`+(s.V<195?`, and ${pct(100*(o2-1))} with V<sub>max</sub> = 200`:'')+`. Over the whole season, the paper found about 5% with 93 and 20% with 200.`:'';
+  $('n2').innerHTML='<h4>This hour <small>rates per m² of ground from here on</small></h4>'+[
+   ['Scaling factor',`${v('f','scale')} = (1 − e<sup>−0.43 × ${f(L)}</sup>) / 0.43 = ${f(F.all,2)}`],
+   ['One big leaf',`${v('A','canopy')} = ${f(g.big.A)} × ${f(F.all,2)} = <b>${f(g.one)}</b>`],
+   ['Sunlit and shaded',`${v('k','b')} = ${f(kb,2)}, so ${v('f','sun')} = ${f(F.sun,2)} and ${v('f','sha')} = ${f(F.sha,2)}`],
+   ['Two leaves',`${v('A','canopy')} = ${f(g.sun.A)} × ${f(F.sun,2)} + ${f(g.sha.A)} × ${f(F.sha,2)} = <b>${f(g.two)}</b>`]].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+}
+function draw3(M){
+  const E=M.E,G=x=>2*x/100-(x/100)**2;
+  plot('s3',{x:[0,100],y:[0,1],yf:y=>f(y*100,0)+'%',l:46,xf:x=>x+'%',yl:'Share of full photosynthesis',xl:'Usable soil water left (β)',d:2,lines:[{f:x=>x/100,c:'mut',w:1.6,dash:1,n:'linear'},{f:G,c:'green',w:3,n:'model'}],dots:[[S.be,E.G]],tip:x=>f(x,0)+'% of the water left'});
+  const a=gross(E,M.ci).A;
+  $('n3').innerHTML='<h4>This hour</h4>'+[['Drought factor',`${v('G')} = 2 × ${f(E.be,2)} − ${f(E.be,2)}² = ${f(E.G,2)}`],['After drought',`${v('A','canopy,stressed')} = ${f(a)} × ${f(E.G,2)} = <b>${f(a*E.G)}</b>`]].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+}
+function draw4(M){
+  const E=M.E,s=S,q=rounds(E,s.g0,4),r5=rounds(E,s.g0,9);
+  let a=Math.min(M.ci,s.g0,...q.map(r=>r.next)),b=Math.max(M.ci,s.g0,...q.map(r=>r.next));const p=Math.max(1.5,(b-a)*.14);a=Math.max(0,a-p);b+=p;
+  const ys=[...q.map(r=>r.An),M.An,demand(E,a+.01)],y0=Math.min(...ys),y1=Math.max(...ys),dy=Math.max(3,(y1-y0)*.12);
+  plot('s4a',{x:[a,b],y:[y0-dy,y1+dy],yl:'Net photosynthesis',xl:'CO₂ inside the leaves, Pa',lines:[{pts:supply(E,y1+dy+4),f:x=>inv(E,x),c:'blue',w:3,n:'supply'},{f:x=>green(E,x),c:'green',w:3,n:'demand'}],dots:[[M.ci,M.An]],tip:x=>f(x)+' Pa inside',more:(X,Y,W,H)=>{
+    let d=`M${X(s.g0)} ${H-44}`;for(const r of r5)d+=`L${X(r.ci)} ${Y(r.An)}L${X(r.next)} ${Y(r.An)}`;
+    return`<path d="${d}" fill="none" stroke="var(--now)" stroke-width="2" stroke-linejoin="round"/>`}});
+  $('rt').innerHTML='<table class="num"><thead><tr><th>Round</th><th>c<sub>i</sub> in, Pa</th><th>A<sub>n</sub></th><th>c<sub>s</sub>, Pa</th><th>g<sub>c</sub></th><th>c<sub>i</sub> out, Pa</th></tr></thead><tbody>'+q.map((r,i)=>`<tr${i===3?' class="last"':''}><td>${i+1}</td><td>${f(r.ci)}</td><td>${f(r.An)}</td><td>${f(r.cs)}</td><td>${f(r.gc,2)}</td><td>${f(r.next)}</td></tr>`).join('')+'</tbody></table>';
+  const k=Math.abs(M.slope);
+  $('t4a').innerHTML=(k<.004?'In this hour one round is almost enough, because the demand curve is flat.':`Near the answer, each round makes the error about ${f(1/k,k>.2?1:0)} times smaller in this hour.`)+' Later versions of the model start from the value of the previous half hour, or from 70% of the CO₂ in the air.';
+  plot('s4b',{x:[0,100],y:[0,1],xf:x=>x+'%',l:36,yl:'Humidity term',xl:'Relative humidity',d:2,lines:[{f:x=>x/100,c:'amber',n:'Ball et al.',w:s.rule==='ball'?3.4:2.2},{f:x=>1/(1+esat(s.T)*(1-x/100)/P.D0),c:'blue',n:'Leuning',w:s.rule==='leu'?3.4:2.2}],dots:[s.rule==='leu'?[s.rh,1/(1+E.D/P.D0)]:[s.rh,s.rh/100]],tip:x=>f(x,0)+'% humidity'});
+  const G=gross(E,M.ci).A*E.G,aA=M.An*1e-6,lk=P.b*s.L,e6=f(M.An)+' × 10<sup>−6</sup>',main=s.rule==='ball'?`11 × ${e6} × ${f(s.rh/100,2)} × 98 000 / ${f(M.cs)} + ${f(lk,2)}`:`11 × ${e6} × 98 000 / (${f(M.cs)} − ${f(E.B.Gam)}) / (1 + ${f(E.D,0)}/1500) + ${f(lk,2)}`;
+  $('n4').innerHTML='<h4>This hour, after the loop has settled</h4>'+[
+   ['Net photosynthesis',`${v('A','n')} = ${f(G)} − 0.015 × ${f(s.V,0)} × ${f(E.F.all,2)} = <b>${f(M.An)}</b> µmol m⁻² s⁻¹`],
+   ['CO₂ at the surface',`${v('c','s')} = ${f(E.ca)} − 1.4 × ${e6} × 98 000 / 1 = ${f(M.cs)} Pa`],
+   ['Canopy conductance',M.An>0?`${v('g','c')} = ${main} = <b>${f(M.gc,2)}</b> mol m⁻² s⁻¹`:`only the leak is left: ${v('g','c')} = 0.01 × ${f(s.L)} = <b>${f(M.gc,2)}</b> mol m⁻² s⁻¹`],
+   ['CO₂ inside',`${v('c','i')} = ${f(M.cs)} − 1.6 × ${e6} × 98 000 / ${f(M.gc,2)} = ${f(M.ci)} Pa, the value that Step 1 used`],
+   ['As a resistance',`${v('r','c')} = 1/${v('g','c')} = ${f(M.rc,0)} s m⁻¹`]].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+}
+function drawJ(M){
+  const s=S,So=s.I/2.057,De=M.E.D/100,w=suction(M.E.be)*102,f1=x=>x<=0?99:Math.max(1,500/x-1.5),f2=x=>Math.max(1,x/5),f3=x=>Math.max(1,x/40);
+  const o={y:[0,6],yt:[1,3,5],l:20,yl:'Times r_min'.replace('r_min','r<tspan dy="3" font-size="10">min</tspan>')};
+  plot('j1',{...o,x:[0,800],xt:[0,400,800],xl:'Sunlight, W m⁻²',lines:[{f:f1,c:'blue',n:'penalty',w:3}],dots:[[Math.min(800,So),Math.min(6,f1(So))]],tip:x=>f(x,0)+' W m⁻²'});
+  plot('j2',{...o,x:[0,30],xt:[0,15,30],xl:'Deficit, mbar',lines:[{f:f2,c:'blue',n:'penalty',w:3}],dots:[[Math.min(30,De),Math.min(6,f2(De))]],tip:x=>f(x)+' mbar'});
+  plot('j3',{...o,x:[0,150],xt:[0,75,150],xl:'Suction, m',lines:[{f:f3,c:'blue',n:'penalty',w:3}],dots:[[Math.min(150,w),f3(w)]],tip:x=>f(x,0)+' m'});
+  plot('j4',{...o,x:[-10,50],xt:[0,20,40],xl:'Air, °C',lines:[{pts:[[-10,9],[0,9],[0,1],[40,1],[40,9],[50,9]],c:'blue',w:3}],dots:[[s.T,s.T>0&&s.T<40?1:6]]});
+  const T=f1(So)*f2(De)*f3(w),ok=s.T>0&&s.T<40;
+  $('tj').innerHTML=s.I<=0?'At night the sunlight penalty has no limit, so the pores are shut.':!ok?'At this temperature the rule shuts the pores completely.':`<b>This hour:</b> ${f(f1(So))} × ${f(f2(De))} × ${f(f3(w))} × 1 = ${f(T)}. The resistance is ${f(T)} times its minimum. The paper does not print r<sub>min</sub>, so the final value cannot be given here.`;
+}
+function draw7(){
+  const y=suction(S.be/100),d=dayBudget(19,.38,.30,20,.1,S.td,y),T=S.td;
+  plot('s6a',{x:[0,45],y:[0,2.4],yt:[0,1,2],l:26,yl:'Times the base rate',xl:'Temperature, °C',d:2,lines:[{f:f20,c:'green',n:'stem and roots',w:3},{f:f15,c:'viol',n:'litter, soil carbon',w:3}],dots:[[T,f20(T)],[T,f15(T)]],tip:x=>f(x)+' °C'});
+  plot('s6b',{log:1,x:[.0035,1000],y:[0,1.08],yt:[0,.5,1],l:30,xt:[.01,.1,1,10,100,1000],xf:x=>x>=1?x:String(x),yl:'Share of full activity',xl:'Suction, MPa (wet left, dry right)',d:2,lines:[{f:fH,c:'viol',n:'soil carbon',w:3},{f:fD,c:'amber',n:'litter',dash:1}],dots:[[y,fH(y)]],tip:x=>(x<1?x.toPrecision(2):f(x,0))+' MPa'});
+  let at=0;const B=[['Photosynthesis, after leaf respiration',d.An,'green',0],['Stem maintenance',-d.RS,'amber'],['Root maintenance',-d.RR,'amber'],['Growth',-d.Rg,'amber'],['= NPP, new plant',d.NPP,'green',0],['Litter decay',-d.RD,'viol'],['Soil carbon decay',-d.RH,'viol'],['= NEE, net uptake',d.NEE,'green',0]],mx=22.8;
+  $('bars').innerHTML=B.map(([n,x,c,z])=>{let a,w;if(z===0){a=x<0?0:0;w=Math.abs(x);at=x}else{w=-x;a=at-w;at=a}const l=Math.max(0,a)/mx*100,k=Math.min(100-l,w/mx*100),bold=n[0]==='='||z===0;
+    return`<div>${bold?'<b>'+n+'</b>':n}<span><em style="--c:var(--${c});left:${l}%;width:${k}%"></em><strong style="left:${l+k}%">${(x<0?'−':'')+f(Math.abs(x),Math.abs(x)<.1?2:1)}</strong></span></div>`}).join('');
+  $('t7').innerHTML=`Pools: stem 380 g, roots 300 g, soil carbon 20 000 g and litter 100 g of carbon per m². For this part of May, the paper's Fig. 10b shows a net uptake of mostly 7 to 11 g per day.`;
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.ctl[data-k]').forEach(h=>{h.innerHTML=h.dataset.k.split(' ').map(k=>{const c=K[k],id=h.id+'-'+k;return`<div><label for="${id}"><span>${c[0]}</span><output id="${id}-o" for="${id}"></output></label><input type="range" id="${id}" data-s="${k}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`}).join('')});
+$('pre').insertAdjacentHTML('beforeend',PRE.map((p,i)=>`<button type="button" id="p${i}" aria-pressed="false">${p[0]}</button>`).join(''));
+let raf=0;
+function render(){
+  raf=0;N=solve(DEF);const M=solve(S);
+  document.querySelectorAll('input[data-s]').forEach(i=>{const k=i.dataset.s,c=K[k];if(+i.value!==S[k])i.value=S[k];$(i.id+'-o').textContent=f(S[k],c[4]<1?1:0)+(c[1]==='%'||c[1]==='°'?'':' ')+c[1]});
+  document.querySelectorAll('.seg input').forEach(i=>i.checked=S[i.name]===i.value);
+  drawTop(M);draw1(M);draw2(M);draw3(M);draw4(M);drawJ(M);draw7();
+}
+const go=()=>{raf||(raf=requestAnimationFrame(render))};
+addEventListener('input',e=>{const k=e.target.dataset?.s;if(k){S[k]=+e.target.value;if(!['g0','td'].includes(k))pick=-1;go()}});
+addEventListener('change',e=>{if(e.target.name in{leaf:1,rule:1}){S[e.target.name]=e.target.value;pick=-1;go()}});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=+b.id.slice(1);S={...DEF,leaf:S.leaf,rule:S.rule,g0:S.g0,td:S.td,...PRE[pick][1]};go()});
+document.querySelectorAll('svg').forEach(s=>{if(s.id==='leafpic'||s.id==='s2a')return;s.addEventListener('pointermove',hover);s.addEventListener('pointerdown',hover);s.addEventListener('pointerleave',leave)});
+
+/* ---------- symbols ---------- */
+const SY=[['Given every step: weather, soil and field data','e',[['c_a','CO₂ pressure in the air','35.7 Pa at 364 ppm'],['D,\\ \\Delta e','Vapour pressure deficit: how much more water the air could hold','Pa, mbar'],['g_b','Aerodynamic conductance: how easily gas mixes above the crop','mol m⁻² s⁻¹'],['h_s','Relative humidity','0 to 1'],['I,\\ I_0','Light for photosynthesis (PAR) on a leaf, on the top leaf','µmol m⁻² s⁻¹'],['L_T','Leaf area index','m² per m²'],['O_a','Oxygen pressure','about 20 500 Pa'],['p','Air pressure','Pa'],['T_c','Canopy (leaf) temperature','°C'],['\\theta,\\ \\theta_{wilt},\\ \\theta_{field}','Soil moisture: now, at the wilting point, at field capacity','m³ per m³'],['S,\\ T_a','Sunlight and air temperature in the older rule','W m⁻², °C'],['\\mu','Cosine of the sun’s angle from the vertical','0 to 1'],['C_S,\\ C_R,\\ C_D,\\ C_H','Carbon in stem, roots, litter, soil','kg C m⁻²']]],
+['Fixed for winter wheat (Table 1)','p',[['V_{max}','Top speed of Rubisco at 25 °C','93 µmol m⁻² s⁻¹'],['\\alpha','CO₂ fixed per photon','0.08'],['\\varpi','Share of light that the leaf scatters','0.15'],['k_n','How fast nitrogen and light fade with depth','0.43'],['\\chi','Leaf angles (0 = random)','−0.30'],['m','Slope of the pore rule','11'],['b','Leak of the pores, per leaf area','0.01'],['D_0','Deficit that halves the opening','1500 Pa'],['T_{low},\\ T_{up}','Temperatures that switch photosynthesis off','−3 °C, 42 °C'],['\\alpha_g','Share used for growth respiration','0.35'],['\\beta_N','Respiration per nitrogen at 20 °C','0.218 kg C per kg N per day'],['S_S,\\ S_R','C:N ratio of stem and roots','50'],['\\beta_D,\\ \\beta_H','Decay rate of litter and soil carbon at 15 °C','0.050 and 0.037 per year']]],
+['Calculated','',[['c_s,\\ c_i','CO₂ pressure at the leaf surface, inside the leaf','Pa'],['J_c,\\ J_e,\\ J_s','Enzyme, light and export limits','µmol m⁻² s⁻¹'],['V_m','Top speed of Rubisco at the present temperature','µmol m⁻² s⁻¹'],['\\Gamma','CO₂ level where gains equal losses','3.3 Pa at 22 °C'],['\\sigma','How strongly Rubisco prefers CO₂ to oxygen','2600 at 25 °C'],['K_c,\\ K_o','Half-saturation pressures for CO₂ and oxygen','30 and 30 000 Pa at 25 °C'],['A_0','Gross photosynthesis of the top leaf','µmol m⁻² s⁻¹'],['f_{scale},\\ f_{sun},\\ f_{sha}','Top-leaf equivalents: all, sunlit and shaded leaves','2.05 in total at leaf area 5'],['k_b','How fast direct light fades with depth','0.44 at a sun height of 64°'],['\\beta,\\ G(\\theta)','Usable soil water, drought factor','0 to 1'],['A_n','Net photosynthesis: gross minus leaf respiration','µmol m⁻² s⁻¹'],['g_c,\\ r_c','Canopy conductance, canopy resistance (its inverse)','mol m⁻² s⁻¹, s m⁻¹'],['\\psi,\\ w','Suction of the soil','MPa, m of water'],['R_m,\\ R_g,\\ R_h','Maintenance, growth and soil respiration','g C m⁻² per day']]]];
+$('sy').innerHTML=SY.map(([h,c,r])=>`<h3>${h}</h3><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Value or unit</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0].split(',\\ ').map(y=>`<span class="m ${c}">${y}</span>`).join(', ')}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table>`).join('');
+
+/* ---------- start ---------- */
+const boot=d=>{if(d?.S){S={...DEF,...d.S};pick=d.pick??0}render()};
+boot();
+const wide=new Map(),ro=new ResizeObserver(es=>{let c=0;for(const e of es){const w=Math.round(e.contentRect.width);if(wide.get(e.target)!==w){wide.set(e.target,w);c=1}}if(c)go()});
+document.querySelectorAll('svg').forEach(s=>ro.observe(s));
+if(window.katex){
+  const mac={'\\env':'\\htmlClass{e}{#1}','\\pla':'\\htmlClass{p}{#1}'},opt={trust:true,strict:false,throwOnError:false,macros:mac};
+  const words=t=>t.replace(/_\{(canopy,stressed|canopy|scale|0,sun|0,sha|sun|sha|max|min|up|low|wilt|field|sat|stem|roots|soil1)\}/g,(_,a)=>a.startsWith('0,')?`_{0,\\mathrm{${a.slice(2)}}}`:`_{\\mathrm{${a}}}`).replace(/\b(NPP|NEE)\b/g,'\\mathrm{$1}').replace(/_\{([mhg])([LSRDH])\}/g,'_{\\mathrm{$1$2}}');
+  const eqs=[...document.querySelectorAll('.eq')];eqs.forEach(e=>e._t=words(e.textContent));
+  /* one line where it fits; otherwise break at the marked places, then shrink */
+  const typeset=e=>{
+    const put=split=>{e.textContent='';for(const line of e._t.split('//'))for(const part of split?line.split(/@@|@-/):[line.replace('@@',',\\qquad ').replace('@-','\\;')]){const d=document.createElement('div');e.append(d);katex.render(part[0]==='='?'\\quad '+part:part,d,{...opt,displayMode:true})}};
+    e.style.removeProperty('--z');put(false);if(e.scrollWidth>e.clientWidth+1)put(true);
+    if(e.scrollWidth>e.clientWidth+1)e.style.setProperty('--z',Math.max(.7,(e.clientWidth-32)/(e.scrollWidth-32)*.98));
+  };
+  const all=()=>eqs.forEach(typeset);all();
+  let ew=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ew){ew=innerWidth;all()}});document.fonts?.ready.then(all);
+  document.querySelectorAll('.m').forEach(e=>{const t=words(e.textContent);katex.render(t,e,opt)});
+}
+}
+</script>
+</body>
+</html>
