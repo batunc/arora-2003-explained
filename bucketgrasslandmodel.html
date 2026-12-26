@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bucket grassland model explained</title>
+<meta name="description" content="The Bucket Grassland Model of Istanbulluoglu, Wang and Wedin (2012), explained equation by equation with a working model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a9dbf5'/%3E%3Cpath d='M8 13v13h16V13' fill='none' stroke='%231b1c1a' stroke-width='2.6'/%3E%3Cpath d='M9.5 19h13v5.6h-13z' fill='%231a73c9'/%3E%3Cpath d='M12 13c0-4-1-6-3-8m7 8V4m4 9c0-4 1-6 3-8' fill='none' stroke='%230f6b34' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#111518);--card:light-dark(#fff,#171b1e);--tint:light-dark(#f8f1e4,#20231f);--sky:light-dark(#a9dbf5,#17323f);
+--ink:light-dark(#1b1c1a,#f0eee4);--mut:light-dark(#575a55,#b5b4a9);--line:light-dark(#e2dccd,#363b3a);
+--e:light-dark(#1557ad,#8cc0ff);--p:light-dark(#0f6b34,#6fcf93);--now:light-dark(#c8321a,#ff8a70);
+--blue:light-dark(#1a73c9,#3f8fe6);--green:light-dark(#0f6b34,#238f5c);--amber:light-dark(#d27c00,#cb9226);--mag:light-dark(#a8329a,#c05cb5);--season:light-dark(#dfece4,#1e4030)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,60px);padding-inline:max(16px,calc(50vw - 560px))}
+h1{font-size:clamp(32px,5.2vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,33px);line-height:1.15;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;font-weight:700;margin:34px 0 6px}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.big{font-size:19px;line-height:1.5}.src{color:var(--mut);font-size:15px;margin:0 0 14px}
+.eco{color:var(--mut);font-size:16px}.eco b{color:var(--ink);font-weight:700}
+.scroll{overflow-x:auto}.nb{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:var(--sky)}.hero .src{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:640px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.top{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:700px){.top{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}}@media(min-width:1000px){.top{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.al{align-items:end;gap:28px;margin-top:26px}
+.card{background:var(--card);border-radius:10px;padding:16px 16px 12px}
+.card h2,.fig h4{font-size:17px;line-height:1.35;font-weight:700;letter-spacing:0;margin:0 0 8px}
+.card h2 small{font-size:14px;font-weight:400;color:var(--mut)}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+#year{cursor:pointer}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;line-height:1.4;color:var(--mut);margin:0 0 8px;max-width:none}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg i{flex:none;width:20px;height:0;border-top:3px solid var(--c);border-radius:2px}
+.lg i.b{height:12px;width:12px;border:0;background:var(--c);border-radius:3px}
+.lg i.r{height:9px;width:9px;border:0;background:var(--c);border-radius:50%}
+.lg i.w{height:12px;width:18px;border:0;background:var(--season);border-radius:3px}
+.lg i.d{border-top-style:dashed}.lg i.t{border-top-style:dotted}
+.lg i.o{width:12px;height:12px;border:0;background:var(--now);border-radius:50%}
+.lg i.h{width:12px;height:12px;border:2.5px solid var(--now);background:none;border-radius:50%}
+.k{font-size:13px;fill:var(--mut)}.ki{font-size:13px;fill:var(--ink)}.kb{font-size:15px;font-weight:700;fill:var(--ink)}.hl{paint-order:stroke;stroke:var(--h,var(--bg));stroke-width:4px;stroke-linejoin:round}.sand{--h:var(--tint)}.card{--h:var(--card)}
+.g{stroke:var(--line);stroke-width:1}.g.z{stroke:var(--mut)}
+.dot{fill:var(--now);stroke:var(--card);stroke-width:2}
+button{font:inherit;font-size:15px;font-weight:600;line-height:1.2;color:var(--ink);background:var(--card);border:1px solid transparent;border-radius:22px;padding:0 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.play{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"s s s" "p . n";gap:4px 20px;align-items:center;margin-top:12px}
+.play .ctl{grid-area:s;margin:0}#play{grid-area:p;min-width:128px}#next{grid-area:n}
+@media(min-width:640px){.play{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"p s n"}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 10px}
+.chips b{margin-right:4px}
+#msg{max-width:80ch;margin:0 0 10px;min-height:14.5em}@media(min-width:385px){#msg{min-height:12.9em}}@media(min-width:425px){#msg{min-height:11.3em}}@media(min-width:550px){#msg{min-height:9.7em}}@media(min-width:630px){#msg{min-height:8.1em}}@media(min-width:710px){#msg{min-height:6.5em}}@media(min-width:950px){#msg{min-height:4.9em}}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px 28px;margin:10px 0 0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;line-height:1.3}
+.ctl output{font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--ink);cursor:pointer}
+#cd{grid-template-columns:minmax(0,1fr)}
+#h{grid-template-columns:minmax(0,1fr)}@media(min-width:520px){#h{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:760px){#h{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sw{display:grid;gap:14px 28px;margin-top:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:640px){.sw{grid-template-columns:1.25fr 1fr 1fr}}
+.seg{border:0;padding:0;margin:0}.seg legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+.seg div{display:flex;background:var(--card);border-radius:8px;overflow:hidden}
+.seg label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 9px;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px}.seg label:has(input:checked){background:var(--ink);color:var(--card)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+section .seg{max-width:380px;margin-top:12px}section .seg div{border:1px solid var(--line)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 18px rgb(0 0 0/.18);padding:8px 11px;font-size:14px;line-height:1.45;max-width:270px;display:none}
+#tip div{display:flex;gap:7px;align-items:center}#tip i{flex:none;width:14px;border-top:3px solid var(--c)}#tip b{font-variant-numeric:tabular-nums}
+
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:4px max(10px,calc(50vw - 566px))}
+nav a{flex:none;font-size:15px;font-weight:600;text-decoration:none;padding:10px 9px;border-radius:6px}nav a:hover{background:var(--tint)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 36px;align-items:center;margin:18px 0}
+.pairs p{margin:0 0 14px}
+@media(min-width:940px){.pairs{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px 34px}.pairs p{margin:0}}
+.eq{background:var(--tint);border-radius:8px;padding:8px 16px 10px;overflow-x:auto;overflow-y:hidden}
+.eq::before{content:attr(data-n);display:block;font-size:13px;color:var(--mut);line-height:1.5}
+.eq .katex-display{margin:.3em 0 .25em;text-align:left}.eq .katex-display>.katex{text-align:left;white-space:nowrap}
+.katex{font-size:1.1em}.eq .katex{font-size:calc(1.12em*var(--z,1))}.e{color:var(--e)}.p{color:var(--p)}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px;max-width:none}
+.rec{max-width:720px;margin-top:10px}.rec h4{font-size:17px;margin:16px 0 4px}
+.rec>div:not(.rep),.rep>div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:7px 0;line-height:1.4}
+.rec small,.rec a{flex:none;font-size:15px;color:var(--mut)}.rec a{color:inherit;font-weight:600;padding:4px 0}
+.rep{background:var(--tint);border-radius:8px;padding:2px 16px 8px;margin:10px 0 6px}.rep h4{margin:10px 0 2px}.rep>div:last-child{border:0}
+@media(max-width:480px){.rec small{white-space:normal;flex:0 1 92px;text-align:right}}
+
+.fig{margin:24px 0 0}.fig h4{margin:0 0 6px}.two>.fig{margin:0}
+.three{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.three{grid-template-columns:.85fr 1fr 1fr}}
+.now{margin:22px 0 0;border-block:2px solid var(--ink);padding:12px 0 10px}
+.now h4{font-size:17px;margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}
+.now h4::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--now)}
+.now h4 small{font-size:14px;font-weight:400;color:var(--mut)}
+.now div{display:grid;grid-template-columns:minmax(0,1fr);padding:4px 0;font-size:16px;line-height:1.5}
+.now div span:first-child{color:var(--mut);font-size:15px}
+@media(min-width:640px){.now div{grid-template-columns:210px minmax(0,1fr);gap:14px}}
+.now i,.sy i{font-family:KaTeX_Math,"Times New Roman",serif;font-size:1.1em}.now b{color:var(--now)}
+sub,sup{font-size:.72em;line-height:0}
+.note{font-size:16px;color:var(--mut)}
+.li{margin:0;padding-left:20px;max-width:76ch}.li li{margin:4px 0}
+.bars{margin:20px 0 0;display:grid;gap:7px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;font-size:16px;line-height:1.35}
+.bars span{display:block;position:relative;height:22px}.bars em{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c);min-width:2px}
+.bars strong{position:absolute;top:0;line-height:22px;padding-left:7px;white-space:nowrap;font-size:15px}
+@media(min-width:640px){.bars div{grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:center}#chain div{grid-template-columns:minmax(0,1fr);gap:2px}}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th{text-align:left;font-size:14px;color:var(--mut);font-weight:600;vertical-align:bottom}
+th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sy table{table-layout:fixed}.sy th:first-child{width:24%}.sy th:last-child{width:31%}
+.num td,.num th{text-align:right;font-variant-numeric:tabular-nums}.num td:first-child,.num th:first-child{text-align:left}.num tr+tr th:first-child{text-align:right}
+.num .here{color:var(--now);font-weight:700}.num .gap{padding-left:18px}
+@media(max-width:600px){table{font-size:15px}.num{font-size:14px}.num th{font-size:13px}th,td{padding-right:6px}.num .gap{padding-left:8px}}
+.care{margin:0;padding:0;list-style:none;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}@media(min-width:780px){.care{grid-template-columns:repeat(2,minmax(0,1fr))}}.care li{border-top:2px solid var(--ink);padding-top:9px;font-size:16px;line-height:1.55}.care b{display:block}.hero .e,.hero .p{color:inherit}
+.sand{background:var(--tint)}.sand .eq{background:var(--card)}.sand .dot{stroke:var(--tint)}
+.flat{padding-top:0}
+</style>
+</head>
+<body>
+<header class="band hero">
+<h1>How the Bucket Grassland Model works</h1>
+<p class="big">The model turns daily weather into grass. Rain fills the soil. The grass uses this water and grows. Old leaves die, and the dead leaves slowly decay. So the whole model is three leaky buckets in a row: soil water, live grass and dead grass.</p>
+<p class="src">Paper: Istanbulluoglu, Wang and Wedin (2012). Place: grass-covered sand dunes in Nebraska, USA.</p>
+<div class="two top">
+<div class="card"><h2 id="hp">One day</h2>
+<svg id="pic" height="430" role="img" aria-label="A cut through a sand dune. Rain falls on live and dead grass. The root zone is drawn as a bucket that holds water. Water leaves it upwards as evaporation and downwards as drainage."></svg></div>
+<div class="card"><h2 id="hy">One model year</h2>
+<p class="lg"><span><i class="b" style="--c:var(--blue)"></i>Water</span><span><i style="--c:var(--green)"></i>Live grass</span><span><i style="--c:var(--amber)"></i>Dead grass</span><span><i class="w"></i>Growing season</span><span><i class="o"></i>Chosen day</span><span id="lf" style="visibility:hidden"><i style="--c:var(--mut);opacity:.5"></i>Faint: average climate</span></p>
+<svg id="year" height="430" role="img" aria-label="One year of the model in three panels: rain, soil water, and live and dead grass"></svg></div>
+</div>
+<div class="play"><button type="button" id="play">Play the year</button><div class="ctl" id="cd" data-k="day"></div><button type="button" id="next">Another year</button></div>
+<div class="chips" id="pre"><b>Change one thing:</b></div>
+<p id="msg" aria-live="polite"></p>
+<div class="ctl" id="h" data-k="Pa storms E Zr ksg"></div>
+<div class="sw"><fieldset class="seg" data-g="soil"><legend>Soil (Step 3)</legend></fieldset><fieldset class="seg" data-g="step"><legend>Time step (Step 7)</legend></fieldset><fieldset class="seg" data-g="dem"><legend>Demand of the air (Step 7)</legend></fieldset></div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll"><a href="#buckets">The buckets</a><a href="#rain">1 Rain</a><a href="#air">2 Air</a><a href="#soil">3 Soil</a><a href="#growth">4 Growth</a><a href="#season">5 Season</a><a href="#grass">6 Grass</a><a href="#versions">7 Versions</a><a href="#region">8 Region</a><a href="#rules">9 Rain rules</a><a href="#kind">Mechanism</a><a href="#care">Misprints</a><a href="#symbols">Symbols</a></div></nav>
+
+<section class="band" id="buckets">
+<h2>Three leaky buckets in a row</h2>
+<p>Each bucket has one balance equation: what flows in, minus what leaks out. What leaves one bucket feeds the next one.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 1">\pla{n\,Z_r}\,\frac{ds}{dt}=I_a-ET_a(s)-D(s)</div><p><b>Soil water.</b> Rain that enters the soil, minus evaporation, minus drainage. <span class="m">s</span> is the share of the pores that is filled with water. <span class="m">\pla{n\,Z_r}</span> is the pore space, 175 mm in the top 50 cm of this sand.</p>
+<div class="eq" data-n="Eq. 12, with the numbers of Table IB">NPP=2.9\;\tfrac{\text{g}}{\text{mm}}\times ET_a</div><p><b>The link.</b> In the growing season, each millimetre of water that evaporates makes 2.9 g of new plant per m². Growth follows the water.</p>
+<div class="eq" data-n="Eq. 14a">\frac{dB_g}{dt}=NPP\;\phi_a-\pla{k_{sg}}\,B_g</div><p><b>Live grass.</b> The share <span class="m">\phi_a</span> of the new plant becomes leaves. The rest goes to the roots. Each day, 1.2% of the live grass dies. The paper calls this senescence.</p>
+<div class="eq" data-n="Eq. 14c, corrected (see Misprints)">\frac{dB_d}{dt}=\pla{k_{sg}}\,B_g-\pla{k_{dd}}\,\xi_{sd}\,B_d</div><p><b>Dead grass.</b> The dying leaves flow in. Decay takes out at most 1.3% per day, and less in cool weather.</p>
+</div>
+<h3>The buckets differ in their memory</h3>
+<p>Memory means: how long does a change stay in the bucket? To see it, this page runs the model twice, with and without one extra storm of 30 mm on 31 May. The curves show the difference.</p>
+<div class="fig"><h4>One storm, followed through the three buckets</h4>
+<p class="lg"><span><i style="--c:var(--blue)"></i>Soil water</span><span><i style="--c:var(--green)"></i>Live grass</span><span><i style="--c:var(--amber)"></i>Dead grass</span></p>
+<svg id="pulse" height="300" role="img" aria-label="The effect of one storm. Soil water loses it within weeks, live grass within months, and dead grass keeps half of it for about a year."></svg>
+<p class="note" id="tp" style="margin-top:8px"></p></div>
+<p class="eco"><b>In ecology terms:</b> this is the pulse–reserve idea of Noy-Meir (1973) for dry lands. Rain comes in short pulses, and each store turns a short pulse into a longer one.</p>
+<h3>How to read the colours</h3>
+<p class="key"><span><b class="e">Blue</b> is given: weather.</span><span><b class="p">Green</b> is a fixed number (Table I).</span><span><b>Everything else</b> is calculated.</span></p>
+<p class="note" style="margin-top:8px">The paper uses some letters twice. <span class="m">B</span> is biomass in Eqs. 14 and 16, but a soil constant in Eq. 8. <span class="m">R_a</span> is respiration in Eq. 10, but sunlight in Eq. 18. <span class="m">I_a</span> is water that enters the soil in Eq. 1, but rain that stays on the leaves in Table IV. <span class="m">LAI_{max}</span> is the limit for all leaves in Eq. 15a, but the yearly peak of the live leaves in Fig. 9. Live leaf area has two names, <span class="m">LAI_g</span> and <span class="nb"><span class="m">LAI_l</span>.</span> This page uses <span class="nb"><span class="m">LAI_g</span>.</span></p>
+<h3>The whole model as a recipe</h3>
+<div class="rec">
+<div class="rep"><h4>Repeat for every day</h4>
+<div><span>Get the rain <span class="m">\env{P}</span> and the demand of the air <span class="m">\env{ET_R}</span></span><small>weather</small></div>
+<div><span>Leaf area and cover <span class="nb"><span class="m">V_t</span>,</span> from yesterday’s live and dead grass</span><a href="#rain">Step 1</a></div>
+<div><span>Leaves catch <span class="nb"><span class="m">C_I</span>,</span> the soil gets the rest</span><a href="#rain">Step 1</a></div>
+<div><span><span class="m">PET=</span> demand on this grass, minus <span class="m">C_I</span></span><a href="#air">Step 2</a></div>
+<div><span><span class="nb"><span class="m">ET_a=PET\cdot\beta_s(s)</span>,</span> and drainage <span class="m">D(s)</span></span><a href="#soil">Step 3</a></div>
+<div><span>Is it the growing season?</span><a href="#season">Step 5</a></div>
+<div><span><span class="m">NPP=2.9\,ET_a</span> in the season, otherwise 0</span><a href="#growth">Step 4</a></div>
+<div><span>Live grass: add <span class="nb"><span class="m">NPP\,\phi_a</span>,</span> remove the share that dies</span><a href="#grass">Step 6</a></div>
+<div><span>Dead grass: add what has died, remove what decays</span><a href="#grass">Step 6</a></div>
+</div>
+<h4>Once a year</h4>
+<div><span>ANPP = the highest live biomass of the year</span><a href="#rules">Step 9</a></div>
+</div>
+</section>
+
+<section class="band flat" id="rain">
+<h2>Step 1. Rain reaches the soil</h2>
+<p class="src">Eqs. 2 to 4, 16 and 17</p>
+<p>Leaves catch part of the rain. This water evaporates again and never reaches the soil. Dead leaves catch rain too. So the model first needs the leaf area.</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 16a to 16c">LAI_g=\pla{c_g}B_g@@LAI_d=\pla{c_d}B_d//LAI_t=LAI_g+LAI_d</div><p><b>Leaf area from biomass.</b> One gram of live grass has 47 cm² of leaves. One gram of dead grass has 90 cm². <span class="m">LAI</span> is the leaf area above one square metre of ground. The small letters mean green, dead and total.</p>
+<div class="eq" data-n="Eq. 17">V_t=1-e^{-0.75\,LAI_t}</div><p><b>Cover.</b> The share of the ground that is under leaves. New leaves partly overlap with the leaves that are already there. So the cover rises fast and then levels off.</p>
+<div class="eq" data-n="Eq. 2">C_I=\min\,(\pla{I_{max}}V_t,\;\env{P}\,V_t)</div><p><b>Interception:</b> the rain that stays on the leaves. Leaves hold at most 1 mm per day. A smaller rain is caught completely where there is cover.</p>
+<div class="eq" data-n="Eq. 3">I_a=\begin{cases}\min(\env{p},\,I_c)&amp;0\le s\lt 1\\D&amp;s=1\end{cases}</div><p><b>Infiltration:</b> how fast water enters the soil. Rain enters at its own rate <span class="nb"><span class="m">\env{p}</span>,</span> or at the highest rate that the soil allows, <span class="nb"><span class="m">I_c</span>.</span> A full soil takes only as much as it loses at the bottom.</p>
+<div class="eq" data-n="Eq. 4, its two cases in one line">R=\max\,(0,\;\env{p}-I_a)</div><p><b>Runoff:</b> the rest. It almost never happens in this sand, because the sand can take 1500 mm per day.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>Cover rises fast, then levels off</h4>
+<svg id="s1a" height="280" role="img" aria-label="Vegetation cover against total leaf area"></svg></div>
+<div class="fig"><h4>Small rains are lost on the leaves</h4>
+<svg id="s1b" height="280" role="img" aria-label="Share of the rain that the leaves catch, against the rain of one day"></svg></div>
+</div>
+<div class="ctl" id="c1" data-k="day"></div>
+<p class="note" style="margin-top:10px">This is why the number of storms matters, and not only the yearly sum. In the examples at the top, the leaves catch about 6% of the rain with few big storms and 18% with many small storms.</p>
+<div class="now" id="n1"></div>
+</section>
+
+<section class="band sand" id="air">
+<h2>Step 2. The air asks for water</h2>
+<p class="src">Eqs. 9, 18 and 19</p>
+<p>Sunny, warm, dry and windy air takes more water from plants and soil. The model starts from <span class="nb"><span class="m">\env{ET_R}</span>,</span> the reference evapotranspiration. This is the water that a short, green and well-watered grass field would lose on this day. At the ranch, the authors calculate it from radiation, temperature, humidity and wind (Penman–Monteith equation).</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 9, its two cases in one line">PET=\env{ET_R}\,\big[\,r+\pla{k_s}\,(1-r)\,\big]-C_I//r=\min\!\left(1,\;\frac{LAI_g}{\pla{LAI_R}}\right)</div><p><b>The demand on this grass.</b> <span class="m">r</span> is the live leaf area, compared with a full green cover <span class="nb">(<span class="m">\pla{LAI_R}=1.44</span>).</span> That part loses water at the full rate. The rest counts as bare soil and loses only 70% <span class="nb">(<span class="m">\pla{k_s}</span>).</span> Water on the leaves evaporates first, so it is subtracted.</p>
+<div class="eq" data-n="Eq. 18, Hargreaves equation">ET_{\mathrm{p\text{-}H}}=\pla{K_1}\,\env{R_a}\,(\env{T_{mean}}+\pla{K_2})\,(\env{T_{max}}-\env{T_{min}})^{0.5}</div><p><b>Demand from temperature only.</b> The 14 other weather stations measure only rain and temperature. <span class="m">\env{R_a}</span> is the sunlight above the atmosphere, known from latitude and date. A large difference between day and night means a clear sky. The authors raise <span class="m">\pla{K_2}</span> from 17.8 to about 31. At 20 °C, this gives 29% more demand.</p>
+<div class="eq" data-n="Eq. 19">ET_{\mathrm{R\text{-}cos}}(T)=\env{\overline{ET_R}}+\frac{\Delta_{ET}}{2}\cos\!\left[2\pi\,\frac{T-L_{ET}-N_d/2}{N_d}\right]</div><p><b>The smooth wave.</b> One wave per year around the mean, without changes from day to day. <span class="m">T</span> is the day of the year. The top is in the middle of the year <span class="nb">(<span class="m">N_d/2</span>),</span> plus a delay <span class="nb"><span class="m">L_{ET}</span>.</span> Two of the five versions in Step 7 use this wave.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>The demand of each day in this year</h4>
+<p class="lg"><span><i class="r" style="--c:var(--mag)"></i>Dry day</span><span><i class="r" style="--c:var(--blue)"></i>Rainy day</span><span><i class="d" style="--c:var(--ink)"></i>Smooth wave</span></p>
+<svg id="s2a" height="290" role="img" aria-label="Daily demand of the air over one year, with rainy days below the smooth wave"></svg></div>
+<div class="fig"><h4>Leaves change the demand by 30% at most</h4>
+<svg id="s2b" height="290" role="img" aria-label="Demand on this grass as a share of the reference demand, against live leaf area"></svg></div>
+</div>
+<div class="ctl" id="c2" data-k="day E ks"></div>
+<div class="now" id="n2"></div>
+</section>
+
+<section class="band" id="soil">
+<h2>Step 3. The soil gives what it can</h2>
+<p class="src">Eqs. 1 and 5 to 8</p>
+<p>Wet soil gives the air all the water that it asks for. Drying soil holds its water back. A few fixed levels of <span class="m">s</span> mark where the behaviour changes.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 6">ET_a=PET\;\beta_s(s)</div><p><b>Actual evapotranspiration:</b> the water that really leaves through plants and soil. It is the demand times the share that the soil can give.</p>
+<div class="eq" data-n="Eq. 7">\beta_s=\begin{cases}0&amp;s\le\pla{s_w}\\[2pt]\dfrac{s-\pla{s_w}}{\pla{s^*}-\pla{s_w}}&amp;\pla{s_w}\lt s\le\pla{s^*}\\[7pt]1&amp;s>\pla{s^*}\end{cases}</div><p><b>The share.</b> Below <span class="nb"><span class="m">\pla{s_w}</span>,</span> the wilting point, plants get nothing. Above <span class="m">\pla{s^*}</span> they get everything. Between the two there is a straight line. <span class="m">\pla{s^*}</span> is the level where plants begin to close their leaf pores. Without plants, <span class="m">\pla{s_h}</span> replaces <span class="nb"><span class="m">\pla{s_w}</span>,</span> because the sun can dry bare soil a little more.</p>
+<div class="eq" data-n="Eq. 5">D=\pla{K_S}\;s^{\,2\pla{b}+3}\qquad\text{if }\;s>\pla{s_{fc}}</div><p><b>Drainage</b> below the roots. The exponent for sand is 11, so this leak changes extremely fast. At field capacity <span class="nb">(<span class="m">\pla{s_{fc}}</span>)</span> it is only 0.01 mm per day. At <span class="m">s=0.6</span> it is 5 mm per day.</p>
+<div class="eq" data-n="Eq. 8, corrected (see Misprints)">s(\psi)=\left(\frac{\psi}{\pla{\psi_{ae}}}\right)^{-1/\pla{b}}</div><p><b>Where the levels come from.</b> Plants respond to suction, <span class="nb"><span class="m">\psi</span>:</span> how hard the soil holds its water. This curve (Campbell 1974) translates a known suction, such as the one at wilting, into <span class="m">s</span> for each soil. This page takes the levels directly from Table IA.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>What leaves the soil at each water level</h4>
+<p class="lg"><span><i style="--c:var(--blue)"></i>Evapotranspiration</span><span><i class="d" style="--c:var(--ink)"></i>Drainage</span><span><i class="d" style="--c:var(--mag)"></i>Demand, PET</span></p>
+<svg id="s3a" height="310" role="img" aria-label="Evapotranspiration and drainage against soil water"></svg></div>
+<div class="fig"><h4>Forty days without rain, from a wet start</h4>
+<p class="lg"><span><i style="--c:var(--blue)"></i>Soil water, with the demand of the chosen day</span></p>
+<svg id="s3b" height="310" role="img" aria-label="Soil water falls fast at first and then more and more slowly"></svg></div>
+</div>
+<div class="ctl" id="c3" data-k="day Zr"></div>
+<fieldset class="seg" data-g="soil"><legend>Soil</legend></fieldset>
+<p class="note" id="t3" style="margin-top:12px"></p>
+<p class="eco"><b>In ecology terms:</b> <span class="m">\beta_s</span> is a Holling type I response. Intake rises in a straight line with the food, and then it is full.</p>
+<div class="now" id="n3"></div>
+</section>
+
+<section class="band sand" id="growth">
+<h2>Step 4. Water becomes grass</h2>
+<p class="src">Eqs. 10 to 13</p>
+<p>This model has no equations for photosynthesis, light or leaf pores. Instead, it uses one fact: CO₂ enters and water leaves through the same pores. So the carbon gain is proportional to the water loss.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 10">NPP=GPP-R_a@@GPP=ET_a\cdot\pla{WUE}\cdot\rho_v\cdot\pla{w}</div><p><b>Growth is gain minus respiration.</b> <span class="m">\pla{WUE}</span> is the water-use efficiency: 10 g of CO₂ for each kg of water. The density of water <span class="nb">(<span class="m">\rho_v</span>)</span> turns mm into kg, and <span class="m">\pla{w}</span> turns CO₂ into dry plant material.</p>
+<div class="eq" data-n="Eqs. 11 and 12">NPP=0.75\,(GPP-R_m)@@R_m=\pla{\mu}\,GPP//NPP=0.75\,(1-\pla{\mu})\;ET_a\cdot\pla{WUE}\cdot\rho_v\cdot\pla{w}</div><p><b>Respiration is two fixed shares.</b> The plants lose 30% at night to stay alive <span class="nb">(<span class="m">\pla{\mu}=0.3</span>).</span> Building new tissue costs 25% of what is left.</p>
+<div class="eq" data-n="Eq. 13, for a daily WUE, with a corrected ratio (see Misprints)">WUE_d=\frac{\env{P_{CO_2}}\,(1-\pla{\alpha})}{1.6\,(\env{e_i}-\env{e_a})}\cdot\frac{44}{18}</div><p><b>WUE from diffusion.</b> Both gases pass the same pores, so the pore opening cancels. What is left is the difference in CO₂, divided by the difference in water vapour <span class="nb">(<span class="m">\env{e_i}-\env{e_a}</span>).</span> <span class="m">\pla{\alpha}=0.6</span> is the CO₂ inside the leaf as a share of the CO₂ outside. The 1.6 is there because water vapour diffuses faster than CO₂.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>What 1 mm of water becomes</h4>
+<p class="note" style="margin:0">1 mm on 1 m² is 1 kg of water.</p>
+<div class="bars" id="chain" style="margin-top:12px"></div></div>
+<div class="fig"><h4>Dry air makes each kg of water less useful</h4>
+<p class="lg"><span><i style="--c:var(--mag)"></i>Eq. 13</span><span><i class="d" style="--c:var(--ink)"></i>The constant value</span></p>
+<svg id="s4" height="270" role="img" aria-label="Water-use efficiency against the vapour difference between leaf and air"></svg></div>
+</div>
+<h3>Is a constant WUE good enough?</h3>
+<p>For this ranch, yes. The daily value gives 293 g of grass and the constant value gives 291 g. The reason is the memory of the live grass. It averages over about seven weeks, so good and bad days cancel. In a test for this page, WUE changed randomly from day to day by almost half of its mean. The yearly peak moved by only 4%.</p>
+<p><b>But a lasting change does not cancel.</b> If the climate becomes drier, Eq. 13 lowers WUE on every day. The constant version cannot see this. Try “Thirsty air” at the top of the page: the grass grows more, not less.</p>
+<div class="now" id="n4"></div>
+</section>
+
+<section class="band" id="season">
+<h2>Step 5. The growing season is a switch</h2>
+<p class="src">Text after Eq. 13, and Table IB</p>
+<p>The model has no temperature, so it uses the demand of the air as a calendar. Each day it takes the mean demand of the last 30 days, <span class="nb"><span class="m">\overline{ET_R}^{\,30}</span>,</span> and compares it with two thresholds.</p>
+<div class="pairs">
+<div class="eq" data-n="Start of the season">\overline{ET_R}^{\,30}>\pla{GT}@@\pla{GT}=3.8\text{ mm per day}</div><p><b>Growth starts</b> when the mean rises above <span class="nb"><span class="m">\pla{GT}</span>,</span> usually in late April. The authors then put 4 g of live grass on the ground. They report that this amount hardly matters.</p>
+<div class="eq" data-n="End of the season">\overline{ET_R}^{\,30}\lt\pla{DT}@@\pla{DT}=6.8\text{ mm per day}</div><p><b>Growth ends</b> when the mean falls below <span class="nb"><span class="m">\pla{DT}</span>,</span> in late summer.</p>
+<div class="eq" data-n="Outside the season">NPP=0@@\pla{k_{sg}}\;\to\;2\,\pla{k_{sg}}</div><p><b>Dormancy.</b> Water still evaporates, but it makes no grass. Live grass dies twice as fast.</p>
+</div>
+<h3>Why is the end threshold higher than the start?</h3>
+<p>It looks like a misprint, but it is not. A demand of 5 mm per day means growth in May and dormancy in October. So the demand alone cannot tell the season. The model must also remember whether it is before or after the summer peak. In code, this needs a switch, not one comparison. The <a href="https://github.com/landlab/landlab/blob/master/src/landlab/components/vegetation_dynamics/vegetation_dynamics.py">later public code</a> of Istanbulluoglu’s group has such a switch, with the same two numbers.</p>
+<div class="fig"><h4>The switch in this year</h4>
+<p class="lg"><span><i style="--c:var(--mag)"></i>Mean demand of the last 30 days</span><span><i class="d" style="--c:var(--ink)"></i>The same for the smooth wave</span><span><i class="w"></i>Growing season</span></p>
+<svg id="s5" height="300" role="img" aria-label="The 30-day mean demand over the year, with the start and end thresholds of the growing season"></svg>
+<div class="ctl" id="c5" data-k="GT DT"></div>
+<p class="note" id="t5" style="margin-top:10px"></p></div>
+<p class="eco"><b>In ecology terms:</b> the rule works like growing degree days, with demand instead of warmth. A switch that depends on the past is called hysteresis.</p>
+</section>
+
+<section class="band flat" id="grass">
+<h2>Step 6. Grow, die, decay</h2>
+<p class="src">Eqs. 14 and 15</p>
+<p>Now the two grass buckets again, with every term explained.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 14a">\frac{dB_g}{dt}=NPP\;\phi_a-\pla{k_{sg}}\,B_g</div><p><b>Live grass.</b> It gains the part of the growth that goes into leaves. It loses a fixed share per day, like a constant death rate. With <span class="nb"><span class="m">\pla{k_{sg}}=0.012</span>,</span> a leaf lives 83 days on average.</p>
+<div class="eq" data-n="Eq. 15a">\phi_a=1-\frac{LAI_g}{\pla{LAI_{max}}-LAI_d}</div><p><b>Free space.</b> All leaves together can reach 5 m² per m². Dead leaves use part of this space. When live leaves fill the rest, <span class="m">\phi_a</span> is zero, and all growth goes to the roots.</p>
+<div class="eq" data-n="Eq. 14c, corrected">\frac{dB_d}{dt}=\pla{k_{sg}}\,B_g-\pla{k_{dd}}\,\xi_{sd}\,B_d</div><p><b>Dead grass.</b> It gets what has died, and it loses up to 1.3% per day.</p>
+<div class="eq" data-n="Eq. 15b">\xi_{sd}=\min\!\left(\frac{\env{ET_R}}{\pla{PET_{dmax}}},\;1\right)</div><p><b>Warm weather speeds up decay.</b> The decay is fastest on days with a demand of 10 mm or more. In winter it almost stops.</p>
+<div class="eq" data-n="Eq. 14b, corrected">\frac{dB_r}{dt}=NPP\,(1-\phi_a)-\pla{k_{sr}}\,B_r</div><p><b>Roots</b> get the rest of the growth. But the authors leave the roots out of all their runs. So this part of the growth simply leaves the model.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>Gain and loss on the chosen day</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Gain</span><span><i style="--c:var(--amber)"></i>Loss</span><span><i style="--c:var(--now)"></i>Net change today</span><span><i class="h"></i>Target</span></p>
+<svg id="s6a" height="310" role="img" aria-label="Gain and loss of live grass against live biomass. Where the lines cross, the biomass does not change."></svg></div>
+<div class="fig"><h4>The grass follows a target that jumps</h4>
+<p class="lg"><span><i style="--c:var(--green)"></i>Live grass</span><span><i style="--c:var(--mut)"></i>Target of each day</span></p>
+<svg id="s6b" height="310" role="img" aria-label="The daily target jumps up and down, and the live grass follows slowly"></svg></div>
+</div>
+<div class="ctl" id="c6" data-k="day ksg"></div>
+<div class="now" id="n6"></div>
+<h3>The key to the whole model: grass does not make grass</h3>
+<p>Look at the gain in Eq. 14a again. <span class="m">NPP</span> comes from the water that evaporates. It hardly depends on how much live grass there is. So live grass is a bucket under a tap, not a growing population. If <span class="m">NPP</span> is constant for some time, Eq. 14a has an exact solution:</p>
+<div class="pairs">
+<div class="eq" data-n="Eqs. 14a and 15a solved together (not in the paper)">B_g(t)=B^*+(B_0-B^*)\,e^{-t/\tau}//B^*=NPP\;\tau@@\frac{1}{\tau}=\pla{k_{sg}}+\frac{NPP\;\pla{c_g}}{\pla{LAI_{max}}-LAI_d}</div><p><span class="m">B^*</span> is the target: inflow times memory. <span class="m">\tau</span> is the memory: 83 days when nothing grows, and less than 30 days when the grass grows fast. Each day the target jumps, because the water supply jumps. The live grass moves only 1 to 4% of the way.</p>
+</div>
+<p>This is why the simple versions in Step 7 work so well. The buckets smooth away the details that these versions leave out. It also means that water drives grass, but grass hardly drives water. If leaves had no effect on the demand (Step 2), the yearly peak would change by only 3%.</p>
+<p class="eco"><b>In ecology terms:</b> this is an immigration–death process, not logistic growth. The inflow does not depend on the number of parents. So there is only one equilibrium, and the grass always comes back after a bad year.</p>
+<h3>One average year, added up</h3>
+<div class="bars" id="bars"></div>
+<p class="note" id="t6" style="margin-top:12px"></p>
+</section>
+
+<section class="band sand" id="versions">
+<h2>Step 7. The same model in five versions</h2>
+<p class="src">Eq. 19, Tables III and IV</p>
+<p>How simple can the model be? This is the main question of the paper. The authors take away one detail after another and look at what changes. DS means daily step. IS means interstorm step: one long step from the start of a storm to the start of the next storm.</p>
+<div class="scroll"><table><thead><tr><th>Version</th><th>Time step</th><th>Demand of the air</th><th>WUE</th></tr></thead><tbody>
+<tr><td>DS1</td><td>day</td><td>daily values</td><td>daily (Eq. 13)</td></tr>
+<tr><td>DS2</td><td>day</td><td>daily values</td><td>constant</td></tr>
+<tr><td>DS3</td><td>day</td><td>smooth wave (Eq. 19)</td><td>constant</td></tr>
+<tr><td>IS1</td><td>storm to storm</td><td>mean of the daily values</td><td>constant</td></tr>
+<tr><td>IS2</td><td>storm to storm</td><td>smooth wave (Eq. 19)</td><td>constant</td></tr>
+</tbody></table></div>
+<div class="fig"><h4>The same six weeks in two versions</h4>
+<p class="lg"><span><i style="--c:var(--mag);border-top-width:2px"></i>Demand, daily values</span><span><i style="--c:var(--mag);border-top-width:5px"></i>Demand, mean of each long step</span><span><i class="d" style="--c:var(--ink)"></i>Demand, smooth wave</span><span><i style="--c:var(--blue)"></i>Soil water, daily step</span><span><i class="d" style="--c:var(--now)"></i>Soil water, storm to storm</span></p>
+<svg id="s7" height="350" role="img" aria-label="Six weeks of rain, demand and soil water in the daily version and in the storm-to-storm version"></svg>
+<div class="ctl" id="c7" data-k="day"></div></div>
+<h3>What changes, and what does not</h3>
+<p>The table compares the paper with this page. “Ranch” is nine years at the calibration site (Table III). “Stations” is the mean of three stations with long records (Table IV). “Here” is this page with the settings that you see now.</p>
+<div id="t7"></div>
+<p style="margin-top:16px">The numbers differ, but the pattern is the same in all three. The smooth wave lowers the drainage, and storm-to-storm steps raise it. The page can also show why.</p>
+<ul class="li">
+<li><b>The smooth wave takes too much water after rain.</b> Rainy days are cloudy and humid, so the air asks for little. The wave does not know this. It dries the soil faster, and less is left to drain. When rainy days get the same demand as dry days, the daily values give the same drainage as the wave (3.3%).</li>
+<li><b>Storm-to-storm steps make bigger pulses.</b> The rain of several wet days enters the soil at once. It passes field capacity more often, and more water drains. The paper calls this result contradictory. When the wet days stay separate, both kinds of step give the same drainage (about 4%).</li>
+<li><b>The extra grass may come from the calculation method.</b> In the long runs of the paper, storm-to-storm steps give 3 to 8% more grass than daily steps. Here, Eq. 14a is solved exactly within each step, and there is no extra grass. If the growth rate at the start of a long step is used for the whole step, the grass rises by about 5%. The paper does not say which method it uses.</li>
+</ul>
+<p style="margin-top:14px">The fit to the measured soil water hardly changes. The paper reports a Nash–Sutcliffe efficiency of 0.72 to 0.78 for these versions, where 1 is perfect. The authors conclude that the simplest version, IS2, is suitable for long simulations, perhaps after a new calibration. It needs only a series of storms and one wave of demand.</p>
+</section>
+
+<section class="band" id="region">
+<h2>Step 8. From one ranch to the whole region</h2>
+<p class="src">Eq. 20, Figs. 7 to 9</p>
+<p>All fitted numbers come from one ranch. Do they also work elsewhere? The authors run the model at 14 weather stations, from 434 mm of rain per year in the west to 633 mm in the east. They compare the leaf area with satellite data. With the numbers of the ranch, the model makes too much grass at the dry stations. So the authors fit <span class="m">\pla{k_{sg}}</span> again at every station, and the result follows the rain:</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 20">k_{sg}=0.0661\;e^{-0.0027\,\env{P_a}}</div><p><b>Grass dies faster in dry years.</b> <span class="m">\env{P_a}</span> is the rain of the year. At 434 mm, 2.0% of the live grass dies per day. At 633 mm, it is 1.2%.</p>
+<div class="eq" data-n="Fig. 9, lines through the satellite data">LAI_{max}=0.0027\,\env{P_a}-0.124//LAI_{max}=2.632-0.442\;\frac{\env{E_p}}{\env{P_a}}</div><p><b>The lines to match.</b> <span class="m">LAI_{max}</span> is here the yearly peak of the live leaf area, seen by satellite. More rain gives more leaves. The second line uses the aridity index: the demand of a year divided by its rain.</p>
+</div>
+<div class="three fig">
+<div><h4>Eq. 20</h4><svg id="s8a" height="290" role="img" aria-label="Senescence rate against yearly rain"></svg></div>
+<div><h4>Fixed death rate</h4><svg id="s8b" height="290" role="img" aria-label="Peak leaf area against yearly rain with a fixed death rate. The relation is weak."></svg></div>
+<div><h4>Death rate from Eq. 20</h4><svg id="s8c" height="290" role="img" aria-label="Peak leaf area against yearly rain with the death rate from Eq. 20. The relation is close to the satellite line."></svg></div>
+</div>
+<p class="lg" style="margin-top:8px"><span><i class="r" style="--c:var(--green)"></i>One year at one station</span><span><i class="r" style="--c:var(--ink);width:12px;height:12px"></i>Mean of a station</span><span><i style="--c:var(--mag)"></i>Satellite line from the paper</span></p>
+<p class="note" id="t8"></p>
+<p>Eq. 20 is a repair, and it shows what is missing. In this model, dry soil slows growth, but it does not kill leaves. The authors suggest linking the death of leaves to dry soil. The <a href="https://github.com/landlab/landlab/blob/master/src/landlab/components/vegetation_dynamics/vegetation_dynamics.py">later public code</a> does this: it adds a drought term to the death rate.</p>
+<p class="eco"><b>In ecology terms:</b> Eq. 20 is a space-for-time substitution. It is fitted to differences between places, and then used for differences between years. Species distribution models take the same step when they project a changing climate.</p>
+</section>
+
+<section class="band flat" id="rules">
+<h2>Step 9. Compare with simple rain rules</h2>
+<p class="src">Eqs. 21 and 22, Fig. 11</p>
+<p>Ecologists often predict grassland production from the rain alone. The paper uses these rules as a test. ANPP, the aboveground production of one year, is here the highest live biomass of that year.</p>
+<div class="pairs">
+<div class="eq" data-n="Eq. 21">ANPP=\pla{PUE}\,(\env{P_a}-\pla{P_l})</div><p><b>A straight line.</b> The first <span class="m">\pla{P_l}</span> mm of rain give nothing. Each further mm gives <span class="m">\pla{PUE}</span> grams. Sala et al. (1988): 56 mm and 0.6 g. Paruelo et al. (1999): 77 mm and 0.64 g, almost the same line.</p>
+<div class="eq" data-n="Knapp and Smith (2001), Huxman et al. (2004)">ANPP=75.34+0.37\,\env{P_a}//ANPP=1011.7\,\big(1-e^{-0.0006\,\env{P_a}}\big)</div><p><b>Two other shapes:</b> a line that starts above zero, and a curve that levels off in wet places.</p>
+<div class="eq" data-n="Eq. 22, Webb et al. (1978)">ANPP=496-666\,e^{-0.0025\,ET_a}</div><p><b>Evaporation instead of rain.</b> This also levels off. The authors find the best agreement with this curve, although the model was never fitted to it.</p>
+</div>
+<div class="two al">
+<div class="fig"><h4>Grass against rain</h4>
+<p class="lg"><span><i style="--c:var(--ink)"></i>Sala</span><span><i class="d" style="--c:var(--ink)"></i>Knapp and Smith</span><span><i class="t" style="--c:var(--ink)"></i>Huxman</span></p>
+<svg id="s9a" height="330" role="img" aria-label="Yearly grass production against yearly rain, for the model and for three published rules"></svg></div>
+<div class="fig"><h4>Grass against evaporation</h4>
+<p class="lg"><span><i style="--c:var(--ink)"></i>Webb</span></p>
+<svg id="s9b" height="330" role="img" aria-label="Yearly grass production against yearly evaporation, for the model and for the rule of Webb"></svg></div>
+</div>
+<p class="note" style="margin-top:8px">Each green point is one year at one of the 14 stations, calculated by this page. They lie about 20% lower than the points in the paper (see “What this page had to assume”).</p>
+<p><b>Why do such simple rules work?</b> In this climate, about 96% of the rain evaporates again, and growth follows evaporation. So the rain sets the production. The model adds what a rain rule cannot know: when the rain falls, how large the storms are, what the soil can hold, and how long the season lasts. The examples at the top of the page show that these details change the yearly peak by only about 5%.</p>
+</section>
+
+<section class="band sand" id="kind">
+<h2>Which parts are mechanism, and which are fitted?</h2>
+<p>The balances are mechanism: water and biomass cannot appear or disappear. The rates inside them are mostly fitted. One number, WUE, replaces photosynthesis, light, temperature and leaf pores.</p>
+<div class="two" style="gap:10px 40px">
+<div><h3 style="margin-top:10px">From physics or bookkeeping</h3><ul class="li"><li>The three balances (Eqs. 1 and 14)</li><li>Rain, infiltration and runoff (Eqs. 3 and 4)</li><li>Drainage by gravity (Eq. 5)</li><li>WUE from diffusion (Eq. 13), used only in version DS1</li></ul></div>
+<div><h3 style="margin-top:10px">Fitted to data, or assumed</h3><ul class="li"><li>Seven numbers tuned at one ranch: <span class="nb"><span class="m">\pla{k_{sg}}</span>,</span> <span class="nb"><span class="m">\pla{k_{dd}}</span>,</span> <span class="nb"><span class="m">\pla{PET_{dmax}}</span>,</span> <span class="nb"><span class="m">\pla{GT}</span>,</span> <span class="nb"><span class="m">\pla{DT}</span>,</span> <span class="m">\pla{k_s}</span> and the constant <span class="m">\pla{WUE}</span></li><li>The straight line of <span class="m">\beta_s</span> (Eq. 7) and the soil levels</li><li>Respiration as fixed shares (Eqs. 11 and 12)</li><li>Demand as a calendar and as a thermometer (season, Eq. 15b)</li><li>Eq. 20 and all rain rules</li></ul></div>
+</div>
+<h3>Three warnings for a changing climate</h3>
+<ul class="li">
+<li><b>Thirstier air makes more grass here.</b> With 26% more demand, the season becomes about 55 days longer, and growth rises by almost a third. With a constant WUE, dry air has no cost (Step 4).</li>
+<li><b>The yearly peak hides changes.</b> In the same example, the peak rises by only 4 to 5%, because the live grass is a leaky bucket with limited space.</li>
+<li><b>The fitted numbers did not transfer well.</b> One of them had to be changed within the same region (Step 8). In a new climate, the others may need changes too.</li>
+</ul>
+</section>
+
+<section class="band hero" id="care">
+<h2>Where the printed equations need care</h2>
+<p>If you code the model or compare it with other papers, these points can mislead you.</p>
+<ul class="care">
+<li><b>Eqs. 14b and 14c: wrong letters</b>Eq. 14b lets the roots decay with <span class="nb"><span class="m">B_d</span>.</span> Eq. 14c is printed as a second equation for the roots, <span class="nb"><span class="m">B_r</span>.</span> The text makes the meaning clear: <span class="m">B_r</span> in Eq. 14b, and <span class="m">B_d</span> in Eq. 14c. The later public code also moves the dying live grass into the dead grass.</li>
+<li><b>Eq. 8: the exponent</b>The paper prints <span class="m">(\psi/\psi_{ae})^B</span> with <span class="nb"><span class="m">B=4.05</span>.</span> In dry soil, <span class="m">\psi</span> is larger than <span class="nb"><span class="m">\psi_{ae}</span>,</span> so <span class="m">s</span> would be larger than 1. The curve needs <span class="nb"><span class="m">-1/B</span>.</span> Even then, 121 mm for <span class="m">\psi_{ae}</span> does not reproduce the levels in Table IA. Use the levels themselves.</li>
+<li><b>Eq. 13: the ratio of weights</b>The text divides the weight of CO₂ by the weight of air (44/29). But WUE is CO₂ per water, so the ratio must be 44/18. As printed, WUE is 38% too low.</li>
+<li><b>Table IV: a second meaning of I<sub>a</sub></b>There, <span class="m">I_a</span> is the rain that stays on the leaves <span class="nb">(<span class="m">C_I</span>),</span> not the infiltration of Eq. 1. In Tables III and IV, <span class="m">ET_a</span> includes this water. In Eqs. 6 and 12, it does not.</li>
+<li><b>Table III: CV, not CV²</b>The heading says CV², but the note below says coefficient of variation. The note is right. If 0.56 were CV², the smooth wave would fall below zero in winter.</li>
+<li><b>Roots are not simulated</b>Eq. 14b is in the text, but Table IB gives no value for <span class="nb"><span class="m">k_{sr}</span>,</span> and the authors run the model without roots.</li>
+<li><b>ANPP is a peak, not a sum</b>The paper uses the highest live biomass of the year, as many field studies do. The model makes about twice as much new leaf material in a year, because leaves die while others grow.</li>
+<li><b>Small slips</b><span class="m">K_2</span> is 31 in the text and 31.8 in Table II. Table II points to Eq. 19 for Hargreaves, but it is Eq. 18. The text on decay points to Eq. 16, but it is Eq. 15b. The note under Table III points to Table II for WUE, but it is Table IB.</li>
+</ul>
+<h3>What this page had to assume</h3>
+<p>The paper does not print its daily weather, so this page makes its own: 42 years of random rain and demand. The yearly means are those of the ranch (576 mm of rain, demand of 4.14 mm per day). About 70% of the rain falls from April to September, and rainy days have a lower demand. The first two years are left out. All settings use the same random numbers, so a difference comes from the setting and not from chance.</p>
+<p>The page also assumes that the end of the season counts only from 1 August, that neighbouring rainy days form one storm, that the air pressure is 92 kPa, that the rain of a day enters the soil at the start of that day, and that no rain falls faster than the soil can take it.</p>
+<p>Single years cannot match the paper. The averages for the ranch are close: <span id="ta">280</span> g of live grass here, 291 g in the paper and 269 g in the field. Drainage is 4% of the rain here. The paper gives 13% for nine years at the ranch, and 3 to 4% for the long runs at three stations.</p>
+<p>At the 14 stations, this page gives less grass than Table II: about 15% less in the wet east, but 25 to 30% less in the dry west. With the fixed death rate, it is 10 to 16% less at every station. So one part of the difference is general, and one part comes from Eq. 20, which acts more strongly here than in Table II. The reason is not clear. If you code the model yourself, check this point.</p>
+</section>
+
+<section class="band" id="symbols">
+<h2>Main symbols</h2>
+<div class="sy" id="sy"></div>
+<p class="src" style="margin-top:22px">Paper: E. Istanbulluoglu, T. Wang and D.A. Wedin (2012), Evaluation of ecohydrologic model parsimony at local and regional scales in a semiarid grassland ecosystem. Ecohydrology 5, 121–142. <a href="https://doi.org/10.1002/eco.211">doi.org/10.1002/eco.211</a></p>
+</section>
+<div id="tip" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+{
+/* ---------- the model, equation by equation ----------
+   units: mm, days, g of dry matter per m2 */
+const SOIL={sand:{n:.35,Ks:1500,b:4.05,sfc:.35,ss:.33,sw:.09,sh:.08},lsand:{n:.42,Ks:1008,b:4.38,sfc:.52,ss:.31,sw:.11,sh:.08},loam:{n:.45,Ks:216,b:5.39,sfc:.65,ss:.57,sw:.24,sh:.19}};
+const V={Imax:1,GT:3.8,DT:6.8,kdd:.013,PETd:10,WUE:.01,mu:.3,cg:.0047,cd:.009,w:.55,LAIR:1.44,LAImax:5};
+const G1=.75*(1-V.mu)*V.WUE*V.w*1000;                        /* Eq. 12: g of new plant per mm of water */
+const AUG=213,LAG=12;                                        /* 1 August; delay of the demand peak in days */
+const wave=(T,mean)=>mean+mean*.792*Math.cos(2*Math.PI*(T-LAG-182.5)/365);   /* Eq. 19 */
+const beta=(s,q,bare)=>{const lo=bare?q.sh:q.sw;return s<=lo?0:s>=q.ss?1:(s-lo)/(q.ss-lo)};   /* Eq. 7 */
+const drain=(s,q)=>s>q.sfc?q.Ks*s**(2*q.b+3):0;              /* Eq. 5 */
+const cover=(g,d)=>1-Math.exp(-.75*(V.cg*g+V.cd*d));         /* Eqs. 16 and 17 */
+const pet=(E,lai,ci,ks)=>{const r=Math.min(1,lai/V.LAIR);return Math.max(0,E*(r+ks*(1-r))-ci)};   /* Eq. 9 */
+const ksgOf=Pa=>.0661*Math.exp(-.0027*Pa);                   /* Eq. 20 */
+/* Eq. 1 over dt days in small sub-steps; the drainage is solved exactly in each of them */
+function dry(s,PT,dt,q,Zr,bare,sub){
+  const nz=q.n*Zr,h=dt/sub,m=2*q.b+3,k=q.Ks/nz;let et=0,dr=0,ms=0;
+  for(let i=0;i<sub;i++){
+    let e=PT*beta(s,q,bare)*h,d=0;
+    if(s>q.sfc)d=(s-Math.max(q.sfc,(s**(1-m)+(m-1)*k*h)**(1/(1-m))))*nz;
+    e=Math.min(e,Math.max(0,(s-d/nz-q.sh)*nz));
+    ms+=s*h;s-=(e+d)/nz;et+=e;dr+=d;
+  }
+  return[s,et,dr,ms];
+}
+/* Eq. 14a over dt days with constant growth N: the exact solution.
+   Y = target, 1/r = memory, lost = what dies during the step */
+function grass(B,N,Bd,k,dt){
+  const room=Math.max(.01,V.LAImax-V.cd*Bd),r=k+N*V.cg/room,Y=N/r;
+  return{B:Y+(B-Y)*Math.exp(-r*dt),Y,r,room,lost:k*(Y*dt+(B-Y)*(1-Math.exp(-r*dt))/r)};
+}
+/* random numbers from a fixed seed: a slider then changes only what it names, not the weather by chance */
+function dice(years,seed){
+  let a=seed>>>0;const u=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const nrm=()=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
+  const gam=k=>{const d=k+1-1/3,c=1/Math.sqrt(9*d);for(;;){const x=nrm(),v=(1+c*x)**3;if(v>0&&Math.log(1-u())<.5*x*x+d-d*v+d*Math.log(v))return d*v*(1-u())**(1/k)}};
+  const n=years*365,U=new Float64Array(n),G=new Float64Array(n),Z=new Float64Array(n);let z=0;
+  for(let i=0;i<n;i++){U[i]=u();G[i]=gam(.62)/.62;z=.1*z+Math.sqrt(.99)*nrm();Z[i]=z}
+  return{n,U,G,Z};
+}
+/* made-up weather: rain P, daily demand E, smooth demand C. The first two years are only a start;
+   the means of all later years are exactly o.Pa and o.E */
+function weather(o,W){
+  const n=W.n,skip=n>730?730:0,P=new Float64Array(n),E=new Float64Array(n),C=new Float64Array(n),f0=o.storms/365,wet=.65,stick=.35;let w=false,sp=0,se=0;
+  for(let i=0;i<n;i++){
+    const d=i%365,f=Math.min(.9,f0*(1+.691*Math.cos(2*Math.PI*(d-166)/365)));
+    w=W.U[i]<(w?f+stick*(1-f):f*(1-stick));
+    P[i]=w?W.G[i]:0;if(i>=skip)sp+=P[i];
+    C[i]=wave(d+.5,o.E);E[i]=Math.max(.15,C[i]*(1+.34*Math.min(1.6,W.Z[i]))*(w?wet:1)/(1-f*(1-wet)));if(i>=skip)se+=E[i];
+  }
+  const kp=o.Pa*(n-skip)/365/(sp||1),ke=o.E*(n-skip)/se;for(let i=0;i<n;i++){P[i]*=kp;E[i]*=ke}
+  return{P,E,C,n};
+}
+/* the whole model: one call of cb for every time step */
+function run(o,X,cb){
+  const q=SOIL[o.soil],nz=q.n*o.Zr,D=o.dem==='cos'?X.C:X.E,P=X.P,n=X.n,cum=new Float64Array(n+1),GT=o.GT??V.GT,DT=o.DT??V.DT;
+  for(let i=0;i<n;i++)cum[i+1]=cum[i]+D[i];
+  const ann=new Float64Array(n/365);for(let i=0;i<n;i++)ann[i/365|0]+=P[i];
+  let s=q.sw+.5*(q.sfc-q.sw),Bg=4,Bd=230,grow=false,i=0;
+  while(i<n){
+    const y=i/365|0,d=i%365,i0=i;let dt=1,rain=P[i],wd=1,vt=cover(Bg,Bd),ci;
+    if(o.step==='is'){let j=i;rain=0;ci=0;while(j<n&&P[j]>0){rain+=P[j];ci+=Math.min(V.Imax*vt,P[j]*vt);j++}wd=Math.max(1,j-i);while(j<n&&!(P[j]>0))j++;dt=j-i}
+    else ci=Math.min(V.Imax*vt,rain*vt);                     /* Eq. 2 */
+    const E0=(cum[i+dt]-cum[i])/dt,a=Math.max(0,i-30),e30=i?(cum[i]-cum[a])/(i-a):D[0];
+    if(!grow&&d<AUG&&e30>GT){grow=true;Bg=Math.max(Bg,4)}
+    if(grow&&d>=AUG&&e30<DT)grow=false;
+    /* Eqs. 3 and 4: a full soil still lets water in as fast as it drains, Ks. Only the rest runs off */
+    const inf=rain-ci,over=Math.max(0,inf-(1-s)*nz),pass=Math.min(over,q.Ks*wd),R=over-pass,s0=s+(inf-over)/nz;
+    const lai=V.cg*Bg,PT=pet(E0,lai,ci/dt,o.ks);             /* Eq. 9 */
+    const[s1,et,dr,ms]=dry(s0,PT,dt,q,o.Zr,lai<.02,6*dt);    /* Eqs. 1, 5, 6 */
+    const N=grow?G1*et/dt:0,k0=o.rule==='rain'?ksgOf(ann[y]):o.ksg,k=grow?k0:2*k0,g=grass(Bg,N,Bd,k,dt),xi=Math.min(E0/V.PETd,1);
+    const L=V.kdd*xi,Bd1=Bd*Math.exp(-L*dt)+g.lost*(1-Math.exp(-L*dt))/(L*dt);   /* Eqs. 14c, 15b */
+    cb({i:i0,y,d,dt,rain,ci,R,E0,PT,si:s,s0,s:s1,ms:ms/dt,et,dr:dr+pass,Bg:g.B,Bg0:Bg,Bd:Bd1,Bd0:Bd,N,grow,k,xi,e30,room:g.room,Y:g.Y,r:g.r,up:grow?g.B-Bg+g.lost:0,vt});
+    s=s1;Bg=g.B;Bd=Bd1;i+=dt;
+  }
+  return ann;
+}
+/* one setting: averages of all years after the first two, and every step of year yr */
+function result(o,X,yr){
+  const a=yr*365,z=a+365,rec=[],t={rain:0,ci:0,dr:0,R:0,on:0,off:0,npp:0,up:0},Y=X.n/365-2,pk=new Float64Array(Y),ev=new Float64Array(Y);let days=0;
+  const ann=run(o,X,r=>{
+    if(r.i<z&&r.i+r.dt>a)rec.push(r);
+    if(r.y<2)return;const j=r.y-2;
+    t.rain+=r.rain;t.ci+=r.ci;t.dr+=r.dr;t.R+=r.R;r.grow?t.on+=r.et:t.off+=r.et;t.npp+=r.N*r.dt;t.up+=r.up;if(r.grow)days+=r.dt;
+    if(r.Bg>pk[j])pk[j]=r.Bg;ev[j]+=r.et+r.ci;
+  });
+  for(const k in t)t[k]/=Y;
+  return{...t,B:pk.reduce((p,c)=>p+c,0)/Y,days:days/Y,D:t.dr/t.rain,I:t.ci/t.rain,ET:(t.on+t.off+t.ci)/t.rain,pk,ev,ann,rec,rain1:ann[yr]};
+}
+
+
+/* ---------- state ---------- */
+const $=i=>document.getElementById(i);
+const DEF={Pa:576,storms:85,E:4.14,Zr:500,ksg:.012,ks:.7,GT:3.8,DT:6.8,soil:'sand',step:'day',dem:'day',rule:'const'};
+const DAY0=176,YEAR0=32,DICE=dice(42,73);
+let S={...DEF,day:DAY0,yr:YEAR0},pick=0;
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],M0=[0,31,59,90,120,151,181,212,243,273,304,334];
+const date=d=>{d=((d%365)+365)%365;let m=11;while(M0[m]>d)m--;return`${d-M0[m]+1} ${MON[m]}`};
+const f=(x,d=1)=>(+x).toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const v=(a,b)=>`<i>${a}</i>`+(b?`<sub>${b}</sub>`:'');
+const pct=x=>{const r=Math.round(x);return r===0?'±0%':(r>0?'+':'−')+Math.abs(r)+'%'};
+const share=x=>f(100*x,100*x<1.95?1:0)+'%';
+const K={day:['Day',0,364,1,date],Pa:['Rain per year',250,1000,2,x=>f(x,0)+' mm'],storms:['Rainy days per year',30,160,1,x=>f(x,0)],E:['Demand of the air',3,6,.02,x=>f(x,1)+' mm per day'],Zr:['Root depth',100,1500,20,x=>f(x/10,0)+' cm'],ksg:['Live grass that dies',.006,.025,.0005,x=>f(100*x,2).replace(/0$/,'')+'% per day'],ks:['Bare soil evaporation',.2,1,.05,x=>f(100*x,0)+'% of the demand'],GT:['Start threshold (GT)',2,6,.1,x=>f(x)+' mm per day'],DT:['End threshold (DT)',3,8,.1,x=>f(x)+' mm per day']};
+const SW={soil:[['sand','Sand'],['lsand','Loamy sand'],['loam','Loam']],step:[['day','Every day'],['is','Storm to storm']],dem:[['day','Daily values'],['cos','Smooth wave']]};
+const nice=x=>[2,4,6,8,10,12,15,20,25,30,40,50,60,80,100,150,200,250,300,400,500,600,800,1000].find(n=>n>=x)||1500;
+const ticks=(a,b,n=5)=>{const r=(b-a)/n,m=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=r*.999),o=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9;t+=s)o.push(+t.toFixed(6));return o};
+
+/* ---------- results, kept so that nothing is calculated twice ---------- */
+const memo=new Map(),skies=new Map();
+const keep=(m,k,make,n)=>{if(!m.has(k)){m.set(k,make());if(m.size>n)m.delete(m.keys().next().value)}return m.get(k)};
+const sky=o=>keep(skies,[o.Pa,o.storms,o.E].join(),()=>weather(o,DICE),5);
+const keyOf=o=>Object.keys(DEF).map(k=>o[k]).join();
+const solve=(o,yr=S.yr)=>keep(memo,keyOf(o)+'|'+yr,()=>{
+  const X=sky(o),M=result(o,X,yr),a=yr*365,at=new Array(365);
+  for(const r of M.rec)for(let i=Math.max(a,r.i);i<Math.min(a+365,r.i+r.dt);i++)at[i-a]=r;
+  M.at=d=>at[d];M.o=o;M.P=X.P.subarray(a,a+365);M.E=X.E.subarray(a,a+365);M.C=X.C.subarray(a,a+365);
+  const mean30=A=>{const o=[];let s=0;for(let i=a-30;i<a;i++)s+=A[i];for(let d=0;d<365;d++){o.push(s/30);s+=A[a+d]-A[a+d-30]}return o};
+  M.m30=mean30(X.E);M.w30=mean30(X.C);
+  const on=M.rec.filter(r=>r.grow);M.season=on.length?[Math.max(0,on[0].i-a),Math.min(365,on[on.length-1].i+on[on.length-1].dt-a)]:null;
+  return M;
+},16);
+
+/* ---------- charts ---------- */
+const R={};
+const pathOf=(pts,X,Y,H)=>{let d='',up=1;for(const[x,y]of pts){if(!isFinite(x+y)){up=1;continue}d+=(up?'M':'L')+X(x).toFixed(1)+' '+Math.max(-400,Math.min(H+400,Y(y))).toFixed(1);up=0}return d};
+const dots=(pts,X,Y,c,w,o=1)=>`<path d="${pts.map(p=>`M${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}h0`).join('')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" fill="none"/>`;
+function plot(id,o){
+  const el=$(id),W=Math.max(150,el.clientWidth),H=+el.getAttribute('height'),l=o.l??38,r=12,t=o.yl?28:10,b=44;
+  const[x0,x1]=o.x,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(y-o.y[0])/(o.y[1]-o.y[0])*(H-t-b);
+  const n=Math.max(2,Math.min(6,Math.floor((W-l)/62))),xt=o.xt||ticks(x0,x1,n),yt=o.yt||ticks(o.y[0],o.y[1],4);
+  let s=`<defs><clipPath id="${id}k"><rect x="${l}" y="${t-2}" width="${W-l-r}" height="${H-t-b+3}"/></clipPath></defs>`;
+  if(o.under)s+=o.under(X,Y,W,H,t,b);
+  for(const y of yt)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" class="g${y===0||y===o.y[0]?' z':''}"/><text x="${l-7}" y="${Y(y)+4.5}" text-anchor="end" class="k">${o.yf?o.yf(y):f(y,y%1?(y*10%1?2:1):0)}</text>`;
+  const small=W<250&&o.months;
+  for(const x of xt)s+=`<text x="${X(x)}" y="${H-b+19}" text-anchor="middle" class="k">${small?o.xf(x)[0]:o.xf?o.xf(x):f(x,x%1?1:0)}</text>`;
+  if(o.yl)s+=`<text x="0" y="13" class="k">${o.yl}</text>`;
+  s+=`<text x="${W-r}" y="${H-5}" text-anchor="end" class="k">${o.xl||''}</text><g clip-path="url(#${id}k)">`;
+  const pts=L=>L.pts||Array.from({length:181},(_,i)=>{const x=x0+(x1-x0)*i/180;return[x,L.f(x)]});
+  if(o.mid)s+=o.mid(X,Y,W,H);
+  for(const L of o.lines)s+=`<path d="${pathOf(pts(L),X,Y,H)}" fill="none" stroke="var(--${L.c})" stroke-width="${L.w||2.4}" stroke-linejoin="round" ${L.dash?`stroke-dasharray="${L.dash===1?'6 4':L.dash}"`:''} ${L.o?`stroke-opacity="${L.o}"`:''}/>`;
+  if(o.more)s+=o.more(X,Y,W,H);
+  s+='</g>';
+  if(o.text)s+=o.text(X,Y,W,H);
+  for(const d of o.dots||[])s+=`<circle cx="${X(Math.min(x1,d[0])).toFixed(1)}" cy="${Y(Math.min(o.y[1],d[1])).toFixed(1)}" r="6.5" class="dot"/>`;
+  s+=`<line class="hair" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-width="1" visibility="hidden"/>`;
+  el.innerHTML=s;R[id]={tip:o.tip&&(x=>`<b>${o.tip(x)}</b>`+o.lines.filter(L=>L.n&&(L.g||L.f)&&isFinite((L.g||L.f)(x))).map(L=>`<div style="--c:var(--${L.c})"><i></i><b>${o.vf?o.vf((L.g||L.f)(x)):f((L.g||L.f)(x),o.d??1)}</b>${L.n}</div>`).join('')),l,r,W,x0,x1};
+}
+function hover(ev){
+  const el=ev.currentTarget,c=R[el.id],tip=$('tip');if(!c||!c.tip)return;
+  const px=ev.clientX-el.getBoundingClientRect().left,h=el.querySelector('.hair');
+  if(px<c.l||px>c.W-c.r){leave(ev);return}
+  const x=c.x0+(px-c.l)/(c.W-c.l-c.r)*(c.x1-c.x0);
+  if(h){h.setAttribute('x1',px);h.setAttribute('x2',px);h.setAttribute('visibility','visible')}
+  tip.innerHTML=c.tip(x);
+  tip.style.display='block';const w=tip.offsetWidth;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,ev.clientX+14))+'px';tip.style.top=Math.max(8,ev.clientY-tip.offsetHeight-14)+'px';
+}
+function leave(ev){$('tip').style.display='none';ev.currentTarget.querySelector('.hair')?.setAttribute('visibility','hidden')}
+const mt=[15,74,135,196,258,319],mf=x=>MON[Math.round((x-15)/30.4)].slice(0,3);
+
+/* ---------- the drawing ---------- */
+const rnd=(()=>{let a=5;return()=>(a=(a*16807)%2147483647)/2147483647})();
+const BLADE=Array.from({length:150},()=>[rnd(),.5+.5*rnd(),rnd()*2-1,rnd()]),GRAIN=Array.from({length:130},()=>[rnd(),rnd(),.7+rnd()]),DROP=Array.from({length:44},()=>[rnd(),rnd()]);
+function drawPic(M,T){
+  const el=$('pic'),nx=$('year').getBoundingClientRect(),me=el.getBoundingClientRect(),W=Math.max(236,el.clientWidth),H=nx.left>me.right?Math.max(430,Math.round(nx.top+430-me.top)):430,ex=Math.min(40,(H-430)/2),yG=190+ex,q=SOIL[S.soil],top=Math.min(1,1.6*q.sfc),bw=Math.max(88,Math.min(210,W-172)),x0=(W-bw)/2,x1=x0+bw,yB=yG+Math.min(H-yG-52,160*(1+ex/130)*(S.Zr/500)**.25),yT=yG+9;
+  const c={sky:'light-dark(#e3f3fc,#14242e)',sand:'light-dark(#ecd8ad,#51442b)',grain:'light-dark(#cfb47c,#6f5e3d)',in:'light-dark(#f5e8c9,#3b321f)',water:'light-dark(#5aa7e4,#2f74b8)',live:'light-dark(#2d8a3f,#56b574)',dead:'light-dark(#cf9d3c,#b08a45)',sun:'light-dark(#f7b731,#e0a83a)',cloud:'light-dark(#8b98a3,#6f7c86)'};
+  const lev=s=>yB-(yB-yT)*Math.min(1,s/top),et=T.et/T.dt,dr=T.dr/T.dt,rain=T.rain,gy=x=>yG+7*Math.sin(x/W*3.1+.2)-6;
+  let s=`<defs><clipPath id="pk"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#pk)"><rect width="${W}" height="${H}" fill="${c.sky}"/>`;
+  const sx=W-46,sr=6+2*Math.min(9,T.E0);
+  s+=`<circle cx="${sx}" cy="84" r="${sr}" fill="${c.sun}" opacity="${rain>0?.35:1}"/>`;
+  if(rain>0){const n=Math.min(44,6+Math.round(rain*1.6));
+    s+=`<path d="M22 96a15 15 0 0 1 3-29a21 21 0 0 1 39-7a17 17 0 0 1 25 12a13 13 0 0 1 2 24z" fill="${c.cloud}"/>`;
+    s+=`<path d="${DROP.slice(0,n).map(([a,b])=>{const x=a*W,y=100+b*(yG-118);return`M${x.toFixed(0)} ${y.toFixed(0)}l-3 11`}).join('')}" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" opacity=".75"/>`}
+  const blades=(B,h0,col,k,w)=>{const F=Math.min(1.25,B/k);let d='';for(const[a,h,lean,z]of(col===c.live?BLADE:BLADE.map(b=>[(b[0]+.37)%1,b[1],-b[2],b[3]]))){const g=Math.max(0,Math.min(1,(F-z*.75)/.25));if(g<=0)continue;const x=a*W,y=gy(x)+3,L=h0*h*g;d+=`M${x.toFixed(1)} ${y.toFixed(1)}q${(lean*L*.08).toFixed(1)} ${(-L*.6).toFixed(1)} ${(lean*L*.38).toFixed(1)} ${(-L).toFixed(1)}`}return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+  s+=blades(T.Bd,58,c.dead,470,2.1)+blades(T.Bg,82,c.live,390,2.4);
+  let g=`M0 ${H}V${gy(0).toFixed(1)}`;for(let i=0;i<=24;i++)g+=`L${(i*W/24).toFixed(1)} ${gy(i*W/24).toFixed(1)}`;
+  s+=`<path d="${g}V${H}z" fill="${c.sand}"/><path d="${GRAIN.map(([a,b])=>`M${(a*W).toFixed(0)} ${(yG+14+b*(H-yG-16)).toFixed(0)}h0`).join('')}" stroke="${c.grain}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const hole=9,y=lev(T.s);
+  s+=`<path d="M${x0} ${yT-4}V${yB}H${x1}V${yT-4}z" fill="${c.in}"/><rect x="${x0}" y="${y}" width="${bw}" height="${yB-y}" fill="${c.water}"/>`;
+  s+=`<path d="M${x0} ${yT-6}V${yB}H${W/2-hole}M${W/2+hole} ${yB}H${x1}V${yT-6}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`;
+  for(const[a,n]of[[q.sfc,'field capacity'],[q.sw,'wilting point']])s+=`<line x1="${x0+3}" x2="${x1-3}" y1="${lev(a)}" y2="${lev(a)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4"/><text x="${W/2}" y="${lev(a)-5}" text-anchor="middle" class="ki">${n}</text>`;
+  const ar=(x,a,b,w,col)=>{const d=a<b?1:-1,h=7+w;s+=`<path d="M${x} ${a}V${b-d*h}" stroke="${col}" stroke-width="${w}" fill="none"/><path d="M${x-h*.72} ${b-d*h}h${h*1.44}L${x} ${b}z" fill="${col}"/>`};
+  if(et>.05)ar(W/2,yG+4,56,1.5+1.5*Math.min(8,et),'var(--blue)');
+  if(dr>=.05)ar(W/2,yB+3,Math.min(H-6,yB+38+4*Math.min(6,dr)),1.5+1.4*Math.min(8,dr),'var(--blue)');
+  s+='</g>';
+  const t=(x,y,a,b,e)=>{const an=e===1?'end':e===2?'middle':'start';s+=`<text x="${x}" y="${y}" class="ki" text-anchor="${an}">${a}</text><text x="${x}" y="${y+19}" class="kb" text-anchor="${an}">${b}</text>`};
+  t(10,21,'Rain',f(rain)+' mm');t(W/2,21,'Evaporates',f(et)+' mm',2);t(W-10,21,'Air asks for',f(T.E0)+' mm',1);
+  t(10,yG+32,'Live grass',f(T.Bg,0)+' g');t(W-10,yG+32,'Dead grass',f(T.Bd,0)+' g',1);
+  t(10,yG+92,'Soil water',f(T.s*q.n*S.Zr,0)+' mm');t(W-10,yG+92,'Roots reach',f(S.Zr/10,0)+' cm',1);
+  t(W-10,H-32,'Drains',f(dr)+' mm',1);
+  el.setAttribute('height',H);el.innerHTML=s;
+  $('hp').innerHTML=`${date(S.day)} <small>${T.dt>1?`one step of ${T.dt} days (rain: total)`:'per day and per m²'}</small>`;
+}
+
+/* ---------- the year ---------- */
+const series=(M,k)=>{const a=S.yr*365,o=[];for(const r of M.rec)o.push([Math.min(365,Math.max(0,r.i+r.dt-a)),r[k]]);return o};
+function drawYear(M,N,same,T){
+  const el=$('year'),W=Math.max(250,el.clientWidth),H=430,l=36,r=8,X=d=>l+d/365*(W-l-r),q=SOIL[S.soil];
+  const pr=Math.max(...M.P),top=nice(Math.max(30,pr)),st=S.soil==='sand'?.6:S.soil==='lsand'?.8:1,gm=nice(Math.max(400,...series(M,'Bd').map(p=>p[1]),...series(M,'Bg').map(p=>p[1])));
+  const A=(y0,y1,m)=>y=>y1-Math.min(1.02,y/m)*(y1-y0),Y1=A(22,78,top),Y2=A(112,226,st),Y3=A(260,396,gm);
+  let s='';
+  if(M.season)s+=`<rect x="${X(M.season[0])}" y="22" width="${X(M.season[1])-X(M.season[0])}" height="374" fill="var(--season)"/>`;
+  const ax=(Y,tk,y,name)=>{for(const k of tk)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(k)}" y2="${Y(k)}" class="g${k===0?' z':''}"/><text x="${l-6}" y="${Y(k)+4.5}" text-anchor="end" class="k">${k%1?k.toFixed(1):k}</text>`;s+=`<text x="0" y="${y}" class="ki">${name}</text>`};
+  ax(Y1,[0,top/2,top],13,'Rain, mm per day');ax(Y2,st>.9?[0,.5,1]:st>.7?[0,.4,.8]:[0,.2,.4,.6],103,'Soil water, share of the pores (s)');ax(Y3,ticks(0,gm,3),251,'Grass, g per m²');
+  const bw=Math.max(1.4,(W-l-r)/365*.9);s+=`<path d="${Array.from(M.P).map((p,d)=>p>0?`M${X(d+.5).toFixed(1)} ${Y1(0)}V${Math.min(Y1(0)-1,Y1(p)).toFixed(1)}`:'').join('')}" stroke="var(--blue)" stroke-width="${bw}" fill="none"/>`;
+  for(const[a,n]of[[q.sfc,'field capacity'],[q.sw,'wilting point']])s+=`<line x1="${l}" x2="${W-r}" y1="${Y2(a)}" y2="${Y2(a)}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>`;
+  const line=(p,Y,c,w,o=1)=>{s+=`<path d="${pathOf(p,X,Y,H)}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" opacity="${o}"/>`};
+  if(!same){line(series(N,'s'),Y2,'blue',2,.35);line(series(N,'Bd'),Y3,'amber',2,.38);line(series(N,'Bg'),Y3,'green',2,.38)}
+  line(series(M,'s'),Y2,'blue',2.2);line(series(M,'Bd'),Y3,'amber',2.6);line(series(M,'Bg'),Y3,'green',2.6);
+  [15,45,74,105,135,166,196,227,258,288,319,349].forEach((d,i)=>{if(W>430||i%2===0)s+=`<text x="${X(d)}" y="416" text-anchor="middle" class="k">${W>560||W<=430?MON[i].slice(0,3):MON[i][0]}</text>`});
+  const x=X(Math.min(365,S.day+.5));s+=`<line x1="${x}" x2="${x}" y1="22" y2="396" stroke="var(--now)" stroke-width="2"/>`;
+  for(const[Y,k]of[[Y2,'s'],[Y3,'Bd'],[Y3,'Bg']])s+=`<circle cx="${x}" cy="${Y(T[k])}" r="6" class="dot"/>`;
+  el.innerHTML=s;
+  R.year={l,r,W,x0:0,x1:365,tip:x=>{const d=Math.max(0,Math.min(364,Math.floor(x))),t=M.at(d);return`<b>${date(d)}</b><div style="--c:var(--blue)"><i></i><b>${f(M.P[d])}</b>mm of rain</div><div style="--c:var(--blue)"><i></i><b>${f(t.s,2)}</b>soil water</div><div style="--c:var(--green)"><i></i><b>${f(t.Bg,0)}</b>g live grass</div><div style="--c:var(--amber)"><i></i><b>${f(t.Bd,0)}</b>g dead grass</div>`}};
+  $('hy').innerHTML=`One model year <small>(${S.yr-1} of 40, ${f(M.rain1,0)} mm of rain)</small>`;
+}
+
+/* ---------- words for the examples ---------- */
+const PRE=[
+['Average climate',{},()=>'The climate of the ranch, with 576 mm of rain per year. The soil is wettest in spring. Live grass peaks in summer. Dead grass stays through the winter.'],
+['Dry climate',{Pa:350},(M,N)=>`The rain falls by 39%, and the growth falls just as much (${pct(100*(M.npp/N.npp-1))}). But the peak falls less. With fewer leaves there is more free space, so a larger share of the growth goes into leaves.`],
+['Wet climate',{Pa:800},(M,N)=>`The rain rises by 39%, but the peak rises much less. More water drains away. And the leaves begin to fill the free space, so more of the growth goes to the roots.`],
+['Few big storms',{storms:40},()=>'The same rain on half as many days. The leaves catch less water, but more water drains below the roots. The two changes almost cancel, and the grass hardly changes.'],
+['Many small storms',{storms:150},M=>`The same rain in many small portions. The leaves now catch ${share(M.I)} of it, and this water never reaches the roots.`],
+['Thirsty air',{E:5.2},(M,N)=>`The air asks for 26% more water. The model uses this demand as its calendar, so the season is ${f(M.days-N.days,0)} days longer. Growth rises by ${f(100*(M.npp/N.npp-1),0)}%, but the peak hides most of it. The model has no penalty for dry air (Step 4).`],
+['Loam',{soil:'loam'},()=>'Loam can hold twice as much water for the plants as this sand. But the grass hardly changes, because the rain is the limit here, not the size of the store.'],
+['Shallow roots',{Zr:200},()=>'The bucket is smaller. Large storms fill it completely, and the water drains away before the grass can use it.'],
+['Short-lived leaves',{ksg:.02},()=>'Each day 2% of the live grass dies, not 1.2%. The water hardly changes, but the grass does. In Step 8, the authors let this number depend on the rain.']];
+
+/* ---------- the steps ---------- */
+const rows=a=>a.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+const head=(T,x)=>`<h4>${date(T.d)} <small>${x}</small></h4>`;
+function lastRain(M,d){for(let i=d;i>=0;i--)if(M.P[i]>0)return M.at(i);for(let i=d;i<365;i++)if(M.P[i]>0)return M.at(i);return null}
+function draw1(M,T){
+  const lt=V.cg*T.Bg0+V.cd*T.Bd0,Q=lastRain(M,S.day);
+  plot('s1a',{x:[0,6],y:[0,1],l:46,yf:y=>f(100*y,0)+'%',yl:'Ground under leaves',xl:'Total leaf area, m² per m²',vf:y=>f(100*y,0)+'%',lines:[{f:x=>1-Math.exp(-.75*x),c:'green',w:3,n:'cover'}],dots:[[lt,T.vt]],tip:x=>'Leaf area '+f(x)});
+  plot('s1b',{x:[0,Q?nice(Math.max(25,Q.rain)):25],y:[0,1],l:46,yf:y=>f(100*y,0)+'%',yl:'Share that the leaves catch',xl:'Rain on one day, mm',vf:y=>f(100*y,0)+'%',lines:[{f:x=>x<=1?T.vt:T.vt/x,c:'blue',w:3,n:'stays on the leaves'}],dots:Q?[[Q.rain,Q.ci/Q.rain]]:[],tip:x=>f(x)+' mm of rain'});
+  const c=Q&&[`${v('C','I')} = min(1 × ${f(Q.vt,2)}, ${f(Q.rain)} × ${f(Q.vt,2)}) = <b>${f(Q.ci,2)}</b> mm stay on the leaves, and ${f(Q.rain-Q.ci)} mm reach the soil`];
+  $('n1').innerHTML=head(T,'at the start of the day')+rows([
+    ['Leaf area',`${v('LAI','t')} = 0.0047 × ${f(T.Bg0,0)} + 0.009 × ${f(T.Bd0,0)} = ${f(V.cg*T.Bg0,2)} + ${f(V.cd*T.Bd0,2)} = ${f(lt,2)}`],
+    ['Cover',`${v('V','t')} = 1 − e<sup>−0.75 × ${f(lt,2)}</sup> = <b>${f(T.vt,2)}</b>`],
+    ...(Q?[[Q===T?`Rain of ${f(Q.rain)} mm`:`No rain today. The ${Q.d<T.d?'last':'next'} rain: ${date(Q.d)}, ${f(Q.rain)} mm`,c]]:[])]);
+}
+function draw2(M,T){
+  const lg=V.cg*T.Bg0,r=Math.min(1,lg/V.LAIR),wet=[],dr=[];for(let d=0;d<365;d++)(M.P[d]>0?wet:dr).push([d+.5,M.E[d]]);const ym=nice(Math.max(...M.E));
+  plot('s2a',{x:[0,365],y:[0,ym],l:30,months:1,xt:mt,xf:mf,yl:'mm per day',xl:'',lines:[{f:x=>M.C[Math.min(364,Math.floor(x))],c:'ink',w:2.4,dash:1,n:'smooth wave'}],mid:(X,Y)=>dots(dr,X,Y,'var(--mag)',4.4,.6)+dots(wet,X,Y,'var(--blue)',5.4,.95),dots:[[S.day+.5,M.E[S.day]]],tip:x=>{const d=Math.min(364,Math.floor(x));return`${date(d)}: ${f(M.E[d])} mm${M.P[d]>0?', rainy':''}`}});
+  plot('s2b',{x:[0,2.4],y:[0,1.05],yt:[0,.25,.5,.75,1],l:46,yf:y=>f(100*y,0)+'%',yl:'Share of the reference demand',xl:'Live leaf area, m² per m²',vf:y=>f(100*y,0)+'%',lines:[{f:x=>{const q=Math.min(1,x/V.LAIR);return q+S.ks*(1-q)},c:'green',w:3,n:'of the demand'}],dots:[[lg,r+S.ks*(1-r)]],tip:x=>'Leaf area '+f(x)});
+  $('n2').innerHTML=head(T,'mm of water per day')+rows([
+    ['Demand of the air',`${v('ET','R')} = ${f(T.E0)}`],
+    ['Share of a full cover',`<i>r</i> = ${f(lg,2)} / 1.44 = ${f(lg/V.LAIR,2)}${lg>V.LAIR?', so 1':''}`],
+    ['Demand on this grass',`<i>PET</i> = ${f(T.E0)} × (${f(r,2)} + ${f(S.ks,2)} × ${f(1-r,2)}) − ${f(T.ci,2)} = <b>${f(T.PT)}</b>`]]);
+}
+function draw3(M,T){
+  const q=SOIL[S.soil],nz=q.n*S.Zr,bare=V.cg*T.Bg0<.02,lo=bare?q.sh:q.sw,xm=S.soil==='sand'?.7:1,ym=nice(Math.max(8,T.PT*1.35)),b0=beta(T.s0,q,bare),D0=drain(T.s0,q);
+  const wall=(X,Y,x,n,e,dy)=>`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(0)}" y2="${Y(ym)}" stroke="var(--mut)" stroke-dasharray="3 4"/><text x="${X(x)+(e?-5:5)}" y="${Y(ym)+13+dy}" text-anchor="${e?'end':'start'}" class="ki">${n}</text>`;
+  const sb=(a,b,c)=>`${a}<tspan dy="3" font-size="10">${b}</tspan>${c?`<tspan dy="-3">${c}</tspan>`:''}`;
+  plot('s3a',{x:[0,xm],y:[0,ym],l:30,xt:S.soil==='sand'?[0,.1,.2,.3,.4,.5,.6]:[0,.2,.4,.6,.8,1],yl:'mm per day',xl:'Soil water, s',d:2,lines:[{f:()=>T.PT,c:'mag',w:1.8,dash:'2 4',n:'demand'},{f:x=>drain(x,q),c:'ink',w:2.4,dash:1,n:'drainage'},{f:x=>T.PT*beta(x,q,bare),c:'blue',w:3,n:'evapotranspiration'}],dots:[[T.s0,T.PT*b0]],text:(X,Y)=>wall(X,Y,lo,sb('s',bare?'h':'w'),0,0)+wall(X,Y,q.ss,'s*',1,0)+wall(X,Y,q.sfc,sb('s','fc'),0,0),tip:x=>'s = '+f(x,2)});
+  const s0=Math.min(1,q.sfc*1.6),pt=[[0,s0]];let s=s0,a=NaN,b=NaN;for(let i=1;i<=160;i++){s=dry(s,T.PT,.25,q,S.Zr,bare,4)[0];pt.push([i/4,s]);if(isNaN(a)&&s<=q.sfc)a=i/4;if(isNaN(b)&&s<=lo+.1*(q.ss-lo))b=i/4}
+  plot('s3b',{x:[0,40],y:[0,S.soil==='sand'?.6:1],l:36,yl:'Soil water, s',xl:'Days since the rain stopped',d:2,lines:[{pts:pt,g:x=>pt[Math.min(160,Math.round(x*4))][1],c:'blue',w:3,n:'soil water'}],mid:(X,Y,W)=>[q.sfc,lo].map(l=>`<line x1="${X(0)}" x2="${W-12}" y1="${Y(l)}" y2="${Y(l)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".7"/>`).join(''),text:(X,Y,W)=>`<text x="${W-14}" y="${Y(q.sfc)-6}" text-anchor="end" class="ki hl">field capacity</text><text x="${W-14}" y="${Y(lo)+16}" text-anchor="end" class="ki">${bare?'driest soil':'wilting point'}</text>`,tip:x=>f(x,0)+' days'});
+  $('t3').innerHTML=`With the demand of ${date(S.day)}, `+(isNaN(a)?'the soil does not reach field capacity within 40 days.':`the soil needs ${f(a,0)} days to reach field capacity`+(isNaN(b)?'. It is still not dry after 40 days.':`, and ${f(b-a,0)} more days until 90% of the usable water below ${v('s','')}* is gone. The last part takes long, because dry soil gives less and less.`));
+  $('n3').innerHTML=head(T,'mm of water per day')+rows([
+    ['Soil water after the rain',`<i>s</i> = ${f(T.s0,3)}, which is ${f(T.s0*nz,0)} mm`],
+    ['Share the soil can give',b0>=1?`${v('β','s')} = 1, because <i>s</i> is above <i>s</i>* = ${f(q.ss,2)}`:b0<=0?`${v('β','s')} = 0, because <i>s</i> is below ${f(lo,2)}`:`${v('β','s')} = (${f(T.s0,3)} − ${f(lo,2)}) / (${f(q.ss,2)} − ${f(lo,2)}) = ${f(b0,2)}`],
+    ['Evapotranspiration',`${v('ET','a')} = ${f(T.PT)} × ${f(b0,2)} = <b>${f(T.PT*b0)}</b>${Math.abs(T.PT*b0-T.et)>=.05?` at the start, and ${f(T.et)} over the whole day, because the soil dries`:''}`],
+    ['Drainage',T.s0>q.sfc?`<i>D</i> = ${q.Ks} × ${f(T.s0,3)}<sup>${f(2*q.b+3,1)}</sup> = <b>${f(D0,D0<.1?2:1)}</b>${Math.abs(D0-T.dr)>=.05?` at the start, and ${f(T.dr)} over the whole day`:''}`:`none, because <i>s</i> is below field capacity, ${f(q.sfc,2)}`],
+    ['Soil water at the end',`<i>s</i> = ${f(T.s0,3)} − ${f((T.s0-T.s)*nz)} mm / ${f(nz,0)} mm = <b>${f(T.s,3)}</b>`]]);
+}
+const bar=(n,at,w,mx,c,t,b)=>{const l=Math.max(0,at)/mx*100,k=Math.max(0,Math.min(100-l,w/mx*100));return`<div>${b?`<b>${n}</b>`:n}<span><em style="--c:var(--${c});left:${l}%;width:${k}%"></em><strong style="left:${l+k}%">${t}</strong></span></div>`};
+function draw4(M,T){
+  $('chain').innerHTML=[['CO₂ taken up',10],['the same as dry plant material',5.5],['after the losses at night',3.85],['after the cost of growth',G1]].map((r,i)=>bar(r[0],0,r[1],12,'green',f(r[1])+' g',i===3)).join('');
+  const w=x=>350e-6*92e3*.4/(1.6*x*1e3)*44/18*1e3;
+  plot('s4',{x:[.5,4],y:[0,40],l:30,yl:'g of CO₂ per kg of water',xl:'Vapour difference, kPa (moist to dry)',lines:[{f:()=>10,c:'ink',w:2,dash:1,n:'constant'},{f:w,c:'mag',w:3,n:'Eq. 13'}],tip:x=>f(x)+' kPa'});
+  $('n4').innerHTML=head(T,'g of dry matter per m² and day')+rows([['New plant',T.grow?`<i>NPP</i> = 0.75 × (1 − 0.3) × ${f(T.et)} × 10 × 0.55 = 2.89 × ${f(T.et)} = <b>${f(T.N)}</b>`:`<i>NPP</i> = <b>0</b>, because this day is outside the growing season (Step 5)`]]);
+}
+function draw5(M,D){
+  const h=D.season,ym=nice(Math.max(9,...M.m30,...M.w30)),hl=(X,Y,y,a,b,t,e)=>`<line x1="${X(a)}" x2="${X(b)}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--now)" stroke-width="2"/><text x="${e?X(b)-4:X(a)+4}" y="${Y(y)-7}" text-anchor="${e?'end':'start'}" class="ki">${t}</text>`,L=S.dem==='cos'?M.w30:M.m30;
+  plot('s5',{x:[0,365],y:[0,ym],l:30,months:1,xt:mt,xf:mf,yl:'mm per day',xl:'',under:(X,Y,W,H,t,b)=>h?`<rect x="${X(h[0])}" y="${t}" width="${X(h[1])-X(h[0])}" height="${H-t-b}" fill="var(--season)"/>`:'',lines:[{f:x=>M.w30[Math.min(364,Math.floor(x))],c:'ink',w:S.dem==='cos'?3:2,dash:1,n:'smooth wave'},{f:x=>M.m30[Math.min(364,Math.floor(x))],c:'mag',w:S.dem==='cos'?2:3,n:'daily values'}],text:(X,Y)=>hl(X,Y,S.GT,0,h?h[0]:AUG,`start: ${f(S.GT)}`,0)+hl(X,Y,S.DT,AUG,365,`end: ${f(S.DT)}`,1),dots:h?[[h[0],L[h[0]]],[h[1],L[Math.min(364,h[1])]]]:[],tip:x=>date(Math.min(364,Math.floor(x)))});
+  $('t5').innerHTML=h?`In this year, the season runs from ${date(h[0])} to ${date(h[1]-1)}, which is ${h[1]-h[0]} days. The average is ${f(D.days,0)} days.`:'With these thresholds there is no growing season in this year.';
+}
+function draw6(M,T){
+  const room=T.room,bm=room/V.cg,xm=nice(Math.max(300,Math.min(600,bm*1.02),T.Bg0*1.1)),gain=x=>x>bm?NaN:T.N*(1-V.cg*x/room),loss=x=>T.k*x,g0=T.N*(1-V.cg*T.Bg0/room),l0=T.k*T.Bg0,ym=nice(Math.max(4,T.N*1.12,loss(xm)*1.02));
+  plot('s6a',{x:[0,xm],y:[0,ym],l:30,yl:'g per m² and day',xl:'Live grass, g per m²',lines:[{f:gain,c:'green',w:3,n:'gain'},{f:loss,c:'amber',w:3,n:'loss'}],more:(X,Y)=>`<line x1="${X(T.Bg0)}" x2="${X(T.Bg0)}" y1="${Y(g0)}" y2="${Y(l0)}" stroke="var(--now)" stroke-width="5"/>`,text:(X,Y)=>`<circle cx="${X(Math.min(xm,T.Y))}" cy="${Y(loss(Math.min(xm,T.Y)))}" r="6" fill="var(--bg)" stroke="var(--now)" stroke-width="2.5"/>`,tip:x=>f(x,0)+' g of live grass'});
+  const tg=M.rec.map(r=>[r.d+.5,r.Y]),lv=M.rec.map(r=>[r.d+1,r.Bg]);
+  plot('s6b',{x:[0,365],y:[0,nice(Math.max(...tg.map(p=>p[1]),300))],l:36,months:1,xt:mt,xf:mf,yl:'g per m²',xl:'',d:0,lines:[{pts:tg,g:x=>M.at(Math.min(364,Math.floor(x))).Y,c:'mut',w:1.1,n:'target'},{pts:lv,g:x=>M.at(Math.min(364,Math.floor(x))).Bg,c:'green',w:3,n:'live grass'}],dots:[[S.day+.5,T.Bg]],tip:x=>date(Math.min(364,Math.floor(x)))});
+  const ph=1-V.cg*T.Bg0/room,d=T.up-T.lost;
+  $('n6').innerHTML=head(T,'g of dry matter per m² and day')+rows([
+    ['Free space',`${v('φ','a')} = 1 − ${f(V.cg*T.Bg0,2)} / (5 − ${f(V.cd*T.Bd0,2)}) = ${f(ph,2)}`],
+    ['Live grass, '+f(T.Bg0,0)+' g',`gain ${f(T.N)} × ${f(ph,2)} = ${f(g0)}, loss ${f(T.k,3)} × ${f(T.Bg0,0)} = ${f(l0)}, change <b>${g0-l0>=0?'+':''}${f(g0-l0)}</b>`],
+    ['Target and memory',`<i>B</i>* = ${f(T.N)} × ${f(1/T.r,0)} days = ${f(T.Y,0)} g`],
+    ['Dead grass, '+f(T.Bd0,0)+' g',`gain ${f(l0)}, loss 0.013 × ${f(T.xi,2)} × ${f(T.Bd0,0)} = ${f(V.kdd*T.xi*T.Bd0)}, change <b>${l0-V.kdd*T.xi*T.Bd0>=0?'+':''}${f(l0-V.kdd*T.xi*T.Bd0)}</b>`]]);
+}
+function drawSum(M){
+  const g=G1,mx=M.rain*1.27,a=M.rain-M.ci,b=a-M.dr-M.R,c=M.on;
+  $('bars').innerHTML=[['Rain',0,M.rain,'blue',f(M.rain,0)+' mm',1],['Evaporates from the leaves',a,M.ci,'blue','−'+f(M.ci,0)],['Drains below the roots'+(M.R>.5?', or runs off':''),b,M.dr+M.R,'blue','−'+f(M.dr+M.R,0)],['Evaporates outside the season',c,Math.max(0,b-c),'blue','−'+f(M.off,0)],['= Evaporates in the season',0,c,'blue',f(c,0)+' mm',1],['× 2.89 = new plant',0,M.npp/g,'green',f(M.npp,0)+' g',1],['Goes to the roots',M.up/g,(M.npp-M.up)/g,'green','−'+f(M.npp-M.up,0)],['= New leaves',0,M.up/g,'green',f(M.up,0)+' g',1],['Highest live grass of the year',0,M.B/g,'green',f(M.B,0)+' g',1]].map(r=>bar(r[0],r[1],r[2],mx,r[3],r[4],r[5])).join('');
+  $('t6').innerHTML=M.up<1?'With these settings there is no growing season, so the rain makes no grass.':`Only ${f(100*M.on/M.rain,0)}% of the rain makes grass. The highest live biomass is ${f(100*M.B/M.up,0)}% of all new leaves, because leaves die while others grow. The paper uses this highest value as the yearly production (ANPP).`;
+}
+function draw7(){
+  const c=o=>solve({...S,...o}),A=c({step:'day',dem:'day'}),B=c({step:'is',dem:'day'}),el=$('s7'),W=Math.max(250,el.clientWidth),H=350,l=36,r=10,a=Math.max(0,Math.min(365-42,S.day-21)),X=d=>l+(d-a)/42*(W-l-r),q=SOIL[S.soil];
+  const cut=p=>p.filter(z=>z[0]>=a-14&&z[0]<=a+56),mxr=nice(Math.max(20,...Array.from(A.P.subarray(a,a+42)))),mxd=nice(Math.max(...Array.from(A.E.subarray(a,a+42)),6)),st=S.soil==='sand'?.6:1;
+  const Y=(y0,y1,m)=>y=>y1-y/m*(y1-y0),Y1=Y(22,66,mxr),Y2=Y(100,176,mxd),Y3=Y(208,318,st);let s=`<defs><clipPath id="z7"><rect x="${l}" y="0" width="${W-l-r}" height="${H}"/></clipPath></defs>`;
+  const ax=(Y,tk,y,n)=>{for(const k of tk)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(k)}" y2="${Y(k)}" class="g${k===0?' z':''}"/><text x="${l-6}" y="${Y(k)+4.5}" text-anchor="end" class="k">${k%1?k.toFixed(1):k}</text>`;s+=`<text x="0" y="${y}" class="ki">${n}</text>`};
+  ax(Y1,[0,mxr],13,'Rain, mm per day');ax(Y2,[0,mxd/2,mxd],91,'Demand, mm per day');ax(Y3,st===1?[0,.5,1]:[0,.2,.4,.6],199,'Soil water, s');
+  s+='<g clip-path="url(#z7)">';
+  for(let d=a;d<a+42;d++)if(A.P[d]>0)s+=`<rect x="${X(d)+1}" y="${Y1(A.P[d])}" width="${Math.max(2,X(1)-X(0)-2)}" height="${Y1(0)-Y1(A.P[d])}" fill="var(--blue)"/>`;
+  const ln=(p,Y,c,w,ex='')=>{s+=`<path d="${pathOf(p,X,Y,H)}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" ${ex}/>`};
+  const E=[],C=[],I=[],SB=[],pts=[],y0=S.yr*365;for(let d=Math.max(0,a-1);d<Math.min(365,a+43);d++){E.push([d,A.E[d]],[d+1,A.E[d]]);C.push([d+.5,A.C[d]])}
+  for(const k of B.rec){const d=k.i-y0;if(d+k.dt<a-1||d>a+43)continue;I.push([d,k.E0],[d+k.dt,k.E0]);SB.push([d,k.si],[d,k.s0]);let z=k.s0;for(let j=1;j<=k.dt;j++){z=dry(z,k.PT,1,q,S.Zr,V.cg*k.Bg0<.02,6)[0];SB.push([d+j,z])}pts.push([d+k.dt,k.s])}
+  ln(E,Y2,'mag',1.8,'opacity=".75"');ln(C,Y2,'ink',2,'stroke-dasharray="6 4"');ln(I,Y2,'mag',3.4);
+  const SA=[];for(let d=Math.max(0,a-1);d<Math.min(365,a+43);d++){const k=A.at(d);SA.push([d,k.si],[d,k.s0]);SA.push([d+1,k.s])}
+  s+=`<line x1="${l}" x2="${W-r}" y1="${Y3(q.sfc)}" y2="${Y3(q.sfc)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".7"/>`;
+  ln(SA,Y3,'blue',2.6);ln(SB,Y3,'now',2,'stroke-dasharray="7 3"');for(const p of pts)s+=`<circle cx="${X(p[0])}" cy="${Y3(p[1])}" r="4.5" fill="var(--now)"/>`;
+  s+='</g>'+`<text x="${W-r-2}" y="${Y3(q.sfc)-5}" text-anchor="end" class="ki hl">field capacity</text>`;
+  for(let i=0;i<=3;i++){const d=a+i*14;s+=`<text x="${X(d)}" y="338" text-anchor="${i===0?'start':i===3?'end':'middle'}" class="k">${date(d).replace(/ (...).*/,' $1')}</text>`}
+  el.innerHTML=s;
+}
+const PAPER={DS1:[12.9,293,null,null],DS2:[13.2,291,3.0,322],DS3:[9.6,336,2.5,333],IS1:[18.4,307,5.5,342],IS2:[14.8,344,5.0,344]};
+function table7(){
+  const c={DS2:{step:'day',dem:'day'},DS3:{step:'day',dem:'cos'},IS1:{step:'is',dem:'day'},IS2:{step:'is',dem:'cos'}},n=(x,d)=>x==null?'–':f(x,d);
+  $('t7').innerHTML='<table class="num"><thead><tr><th rowspan="2">Version</th><th colspan="3" style="text-align:center">Drains away, % of the rain</th><th colspan="3" style="text-align:center">Highest live grass, g per m²</th></tr><tr><th>Ranch</th><th>Stations</th><th>Here</th><th class="gap">Ranch</th><th>Stations</th><th>Here</th></tr></thead><tbody>'+Object.entries(PAPER).map(([k,p])=>{const M=c[k]&&solve({...S,...c[k]});return`<tr><td>${k}</td><td>${n(p[0],1)}</td><td>${n(p[2],1)}</td><td class="here">${M?f(100*M.D,1):'–'}</td><td class="gap">${n(p[1],0)}</td><td>${n(p[3],0)}</td><td class="here">${M?f(M.B,0):'–'}</td></tr>`}).join('')+'</tbody></table>';
+}
+/* one extra storm: the mean difference of 20 pairs of years */
+function drawPulse(){
+  const o={...S,step:'day'},X=sky(o),n=X.n,P2=Float64Array.from(X.P),day=150,nz=SOIL[S.soil].n*S.Zr;for(let y=2;y<42;y+=2)P2[y*365+day]+=30;
+  const rec=x=>{const a=[new Float64Array(n),new Float64Array(n),new Float64Array(n)];run(o,x,r=>{a[0][r.i]=r.ms*nz;a[1][r.i]=r.Bg;a[2][r.i]=r.Bd});return a},a=rec(X),b=rec({...X,P:P2}),L=440;
+  const c=[0,1,2].map(k=>Array.from({length:L},(_,t)=>{let q=0;for(let y=2;y<40;y+=2)q+=b[k][y*365+day+t]-a[k][y*365+day+t];return q/19})),mx=c.map(z=>Math.max(...z)),at=c.map((z,i)=>z.indexOf(mx[i])),half=c.map((z,i)=>z.findIndex((q,t)=>t>at[i]&&q<mx[i]/2));
+  const ok=mx.every(m=>m>.05),name=['soil water','live grass','dead grass'],col=['blue','green','amber'];
+  plot('pulse',{x:[0,420],y:[-.1,1.05],yt:[0,.25,.5,.75,1],xt:[0,60,120,180,240,300,360,420].filter((_,i)=>$('pulse').clientWidth>430||i%2===0),l:46,yf:y=>f(100*y,0)+'%',yl:'Extra amount, as a share of its own peak',xl:'Days after the extra storm',vf:y=>f(100*y,0)+'% of its peak:',lines:ok?c.map((z,i)=>({pts:z.map((q,t)=>[t,q/mx[i]]),g:x=>z[Math.min(L-1,Math.round(x))]/mx[i],c:col[i],w:3,n:name[i]})):[],tip:x=>f(x,0)+' days after the storm'});
+  const h=i=>half[i]<0?'more than a year':half[i]>330?`about ${f(half[i]/30.4,0)} months`:`${half[i]} days`;
+  $('tp').innerHTML=ok?`The storm adds ${f(mx[0],0)} mm to the soil. After ${h(0)}, half of it is gone. It adds ${f(mx[1],0)} g of live grass per m². This extra grass is highest after ${at[1]} days, and half of it is gone after ${h(1)}. It adds ${f(mx[2],0)} g of dead grass, and half of that is gone after ${h(2)}.`:'With these settings the storm has almost no effect.';
+}
+
+/* ---------- the region: the 14 stations of Table II (rain, demand per year, soil, ANPP) ---------- */
+const ST=[['Ainsworth',546,1528.6,'lsand',317],['Arthur',476.6,1589.6,'sand',294],['Brewster',547.5,1595.1,'lsand',329],['Chambers',608,1497.2,'lsand',336],['Ellsworth',445.9,1544.2,'sand',272],['Ericson',572.9,1559.4,'lsand',332],['Hemingford',433.6,1513.1,'loam',262],['Hyannis',510.4,1561.4,'sand',297],['Mullen',555.7,1573.9,'lsand',330],['Newport',583.7,1533,'lsand',333],['Oakdale',632.7,1483.8,'loam',341],['Tryon',474.6,1610.9,'sand',297],['Valentine 1',552,1540,'sand',321],['Valentine 2',472.2,1557.4,'lsand',291]];
+let REG=null;
+const fit=(x,y)=>{const n=x.length,a=x.reduce((p,c)=>p+c)/n,b=y.reduce((p,c)=>p+c)/n;let u=0,w=0;x.forEach((q,i)=>{u+=(q-a)*(y[i]-b);w+=(q-a)**2});return u/w};
+function region(){
+  REG={const:[],rain:[],mc:[],mr:[]};
+  ST.forEach((s,i)=>{const b={...DEF,Pa:s[1],E:s[2]/365,soil:s[3]},X=weather(b,dice(22,300+i));
+    for(const[k,m]of[['const','mc'],['rain','mr']]){const r=result({...b,rule:k},X,2);r.pk.forEach((p,j)=>REG[k].push([r.ann[j+2],p,r.ev[j]]));REG[m].push([s[1],r.B,s[0],s[4],(r.on+r.off+r.ci)])}});
+}
+function draw8(){
+  if(!REG)return;const y=[0,2.6],x=[200,900],xt=[200,400,600,800],sat=x=>.0027*x-.124,k=V.cg;
+  plot('s8a',{x,xt,y:[0,.04],yt:[0,.01,.02,.03,.04],l:32,yf:y=>f(100*y,0)+'%',yl:'Dies per day',xl:'Rain of the year, mm',vf:y=>f(100*y,1)+'%',lines:[{f:ksgOf,c:'green',w:3,n:'dies per day'}],text:(X,Y)=>`<circle cx="${X(576)}" cy="${Y(.012)}" r="6" class="dot"/><text x="${X(576)}" y="${Y(.012)+22}" text-anchor="middle" class="ki">ranch</text>`,tip:x=>f(x,0)+' mm of rain'});
+  for(const[id,p,m]of[['s8b','const','mc'],['s8c','rain','mr']])plot(id,{x,xt,y,l:30,yl:'Peak live leaf area',xl:'Rain of the year, mm',d:2,lines:[{f:sat,c:'mag',w:2.6,n:'satellite line'}],mid:(X,Y)=>dots(REG[p].map(q=>[q[0],q[1]*k]),X,Y,'var(--green)',5,.5),more:(X,Y)=>dots(REG[m].map(q=>[q[0],q[1]*k]),X,Y,'var(--bg)',13)+dots(REG[m].map(q=>[q[0],q[1]*k]),X,Y,'var(--ink)',10),tip:x=>f(x,0)+' mm of rain'});
+  const s=p=>fit(REG[p].map(q=>q[0]),REG[p].map(q=>q[1]*k));
+  $('t8').innerHTML=`All points are runs of this page’s model with the rain, demand and soil of the 14 stations (Table II), 20 years each. For 100 mm more rain, the satellite line rises by 0.27. The model gives ${f(100*s('const'),2)} with the fixed death rate and ${f(100*s('rain'),2)} with Eq. 20.`;
+}
+function draw9(){
+  if(!REG)return;const y=[0,600],P=REG.rain,R1=[[x=>.6*(x-56),'Sala',''],[x=>75.34+.37*x,'Knapp and Smith','7 4'],[x=>1011.7*(1-Math.exp(-.0006*x)),'Huxman','2 4']],W=x=>496-666*Math.exp(-.0025*x);
+  plot('s9a',{x:[100,1000],y,xt:[200,400,600,800,1000],l:36,yl:'Highest live grass, g per m²',xl:'Rain of the year, mm',d:0,lines:R1.map(r=>({f:r[0],c:'ink',w:2.2,n:r[1],dash:r[2]||0})),mid:(X,Y)=>dots(P,X,Y,'var(--green)',5,.5),tip:x=>f(x,0)+' mm of rain'});
+  plot('s9b',{x:[100,1000],y,xt:[200,400,600,800,1000],l:36,yl:'Highest live grass, g per m²',xl:'Evaporation of the year, mm',d:0,lines:[{f:x=>x<120?NaN:W(x),c:'ink',w:2.6,n:'Webb'}],mid:(X,Y)=>dots(P.map(p=>[p[2],p[1]]),X,Y,'var(--green)',5,.5),tip:x=>f(x,0)+' mm evaporate'});
+}
+
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.ctl[data-k]').forEach(h=>{h.innerHTML=h.dataset.k.split(' ').map(k=>{const c=K[k],id=h.id+'-'+k;return`<div><label for="${id}"><span>${c[0]}</span><output id="${id}-o" for="${id}"></output></label><input type="range" id="${id}" data-s="${k}" min="${c[1]}" max="${c[2]}" step="${c[3]}"></div>`}).join('')});
+document.querySelectorAll('.seg').forEach((s,i)=>{s.insertAdjacentHTML('beforeend','<div>'+SW[s.dataset.g].map(([a,b])=>`<label><input type="radio" name="g${i}" data-g="${s.dataset.g}" value="${a}">${b}</label>`).join('')+'</div>')});
+$('pre').insertAdjacentHTML('beforeend',PRE.map((p,i)=>`<button type="button" id="p${i}" aria-pressed="false">${p[0]}</button>`).join(''));
+
+/* ---------- draw everything ---------- */
+const MODEL=['Pa','storms','E','Zr','ksg','ks','GT','DT','soil','step','dem'];
+let raf=0,wait=0,done='',timer=0;
+function message(M,N,same){
+  const a=`Over 40 years, live grass peaks at <b>${f(M.B,0)} g</b> per m²`;
+  $('msg').innerHTML=(pick>=0?PRE[pick][2](M,N):'Your own settings.')+' '+(same?`${a} on average, and <b>${share(M.D)}</b> of the rain drains below the roots.`:`${a} on average (${pct(100*(M.B/N.B-1))}), and <b>${share(M.D)}</b> of the rain drains below the roots (average climate: ${share(N.D)}).`);
+  $('lf').style.visibility=same?'hidden':'visible';
+}
+function render(){
+  raf=0;const M=solve(S),N=solve(DEF),D=S.step==='day'?M:solve({...S,step:'day'}),same=!MODEL.some(k=>S[k]!==DEF[k]),T=D.at(S.day);
+  document.querySelectorAll('input[data-s]').forEach(i=>{const k=i.dataset.s;if(+i.value!==S[k])i.value=S[k];$(i.id+'-o').textContent=K[k][4](S[k]);if(k==='day')i.setAttribute('aria-valuetext',date(S.day))});
+  document.querySelectorAll('.seg input').forEach(i=>i.checked=S[i.dataset.g]===i.value);
+  document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pick));
+  drawPic(M,M.at(S.day));drawYear(M,N,same,M.at(S.day));
+  const key=MODEL.map(k=>S[k]).join()+pick;if(key!==render.key){render.key=key;message(M,N,same)}
+  /* while the year plays, only the sections on the screen are drawn */
+  const see=id=>{if(!timer)return true;const r=$(id).getBoundingClientRect();return r.bottom>-150&&r.top<innerHeight+150};
+  if(see('rain'))draw1(D,T);if(see('air'))draw2(D,T);if(see('soil'))draw3(D,T);if(see('growth'))draw4(D,T);if(see('season'))draw5(D,D);if(see('grass')){draw6(D,T);drawSum(D)}
+  const slow=MODEL.map(k=>S[k]).join();
+  if(slow===done){if(see('versions'))draw7()}else if(!timer){clearTimeout(wait);wait=setTimeout(()=>{done=slow;draw7();table7();drawPulse()},done?160:30)}
+}
+const go=()=>{raf||(raf=requestAnimationFrame(render))};
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play the year';$('play').setAttribute('aria-pressed',false);go()};
+$('play').addEventListener('click',()=>{
+  if(timer)return stop();
+  if(S.day>=364)S.day=0;$('play').textContent='Pause';$('play').setAttribute('aria-pressed',true);
+  timer=setInterval(()=>{if(S.day>=364)return stop();S.day++;go()},65);
+});
+$('next').addEventListener('click',()=>{S.yr=S.yr>=41?2:S.yr+1;go()});
+addEventListener('input',e=>{const k=e.target.dataset?.s;if(!k)return;S[k]=+e.target.value;if(k!=='day')pick=-1;go()});
+addEventListener('change',e=>{const g=e.target.dataset?.g;if(!g)return;S[g]=e.target.value;pick=-1;go()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=+b.id.slice(1);S={...DEF,day:S.day,yr:S.yr,...PRE[pick][1]};go()});
+const setDay=ev=>{const c=R.year,x=ev.clientX-$('year').getBoundingClientRect().left;S.day=Math.max(0,Math.min(364,Math.floor((x-c.l)/(c.W-c.l-c.r)*365)));go()};
+$('year').addEventListener('pointerdown',setDay);$('year').addEventListener('pointermove',e=>{if(e.buttons)setDay(e)});
+document.querySelectorAll('svg').forEach(s=>{if(s.id==='pic'||s.id==='s7')return;s.addEventListener('pointermove',hover);s.addEventListener('pointerdown',hover);s.addEventListener('pointerleave',leave)});
+
+/* ---------- symbols ---------- */
+const SY=[['Given: weather','e',[['P,\\ p','Rain of a day, and how fast it falls','mm, mm per day'],['P_a','Rain of a year','576 mm on average'],['ET_R,\\ \\overline{ET_R}','Reference evapotranspiration: the demand of the air, and its yearly mean','4.14 mm per day on average'],['T_{mean},\\ T_{max},\\ T_{min}','Air temperature of a day','°C'],['R_a','Sunlight above the atmosphere (Eq. 18)','mm of water per day'],['P_{CO_2}','CO₂ pressure in the air','about 32 Pa'],['e_i,\\ e_a','Water vapour inside the leaf and in the air','Pa']]],
+['Fixed numbers (Table I, sand)','p',[['n','Porosity: pores as a share of the soil','0.35'],['Z_r','Root depth','500 mm'],['K_S','Drainage rate of full soil','1500 mm per day'],['b\\text{ or }B','Shape of the soil curves','4.05'],['s_h,\\ s_w','Driest soil, wilting point','0.08, 0.09'],['s^*','Level where leaf pores begin to close','0.33'],['s_{fc}','Field capacity: drainage starts above it','0.35'],['I_{max}','Most rain that leaves can hold','1 mm per day'],['LAI_R','Live leaf area of a full cover','1.44'],['k_s','Bare soil evaporation as a share of the demand','0.7'],['WUE','Water-use efficiency','0.01 kg CO₂ per kg water'],['\\mu','Share of the carbon gain lost at night','0.3'],['w','Dry matter per CO₂','0.55'],['\\alpha','CO₂ inside the leaf as a share of the CO₂ outside','0.6'],['c_g,\\ c_d','Leaf area per gram of live and dead grass','0.0047, 0.009 m²'],['LAI_{max}','Largest total leaf area','5'],['k_{sg}','Share of the live grass that dies','0.012 per day'],['k_{dd}','Highest decay rate of dead grass','0.013 per day'],['PET_{dmax}','Demand at which decay is fastest','10 mm per day'],['GT,\\ DT','Thresholds that start and end the season','3.8, 6.8 mm per day'],['K_1,\\ K_2','Constants of the Hargreaves equation','0.0022, about 31']]],
+['Calculated','',[['s','Soil water, as a share of the pores','0 to 1'],['C_I','Rain that stays on the leaves','mm'],['I_a,\\ I_c','Infiltration, and the highest possible infiltration','mm per day'],['R,\\ D','Runoff, drainage','mm per day'],['PET','Demand on this grass','mm per day'],['\\beta_s','Share of the demand that the soil can give','0 to 1'],['ET_a','Actual evapotranspiration','mm per day'],['GPP,\\ NPP','Carbon gain of the plants before and after respiration, as dry matter','g per m² and day'],['LAI_g,\\ LAI_d,\\ LAI_t','Leaf area: green, dead, total','m² per m²'],['V_t','Vegetation cover','0 to 1'],['\\phi_a','Share of the growth that goes into leaves','0 to 1'],['\\xi_{sd}','Effect of the weather on decay','0 to 1'],['B_g,\\ B_d,\\ B_r','Live grass, dead grass, roots','g per m²'],['B^*,\\ \\tau','Target and memory of the live grass (this page)','g per m², days'],['ANPP','Highest live grass of the year','g per m²']]]];
+$('sy').innerHTML=SY.map(([h,c,r])=>`<h3>${h}</h3><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Value or unit</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0].split(',\\ ').map(y=>`<span class="m ${c}">${y}</span>`).join(', ')}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table>`).join('');
+
+/* ---------- start ---------- */
+const boot=d=>{if(d?.S){S={...DEF,day:DAY0,yr:YEAR0,...d.S};pick=d.pick??0}render();$('ta').textContent=f(solve(DEF).B,0);setTimeout(()=>{region();draw8();draw9()},250)};
+boot();
+const wide=new Map(),ro=new ResizeObserver(es=>{let c=0;for(const e of es){const w=Math.round(e.contentRect.width);if(wide.get(e.target)!==w){wide.set(e.target,w);c=1}}if(c){go();draw8();draw9();if(done)drawPulse()}});
+document.querySelectorAll('svg').forEach(s=>ro.observe(s));
+if(window.katex){
+  const mac={'\\env':'\\htmlClass{e}{#1}','\\pla':'\\htmlClass{p}{#1}'},opt={trust:true,strict:false,throwOnError:false,macros:mac};
+  const words=t=>t.replace(/_\{([^{}]+)\}/g,'_{\\mathrm{$1}}').replace(/_([a-zA-Z])/g,'_{\\mathrm{$1}}').replace(/(^|[^a-zA-Z\\])(ANPP|NPP|GPP|PET|ET|LAI|WUE|PUE|GT|DT)(?![a-zA-Z])/g,'$1\\mathrm{$2}');
+  const eqs=[...document.querySelectorAll('.eq')];eqs.forEach(e=>e._t=words(e.textContent));
+  /* one line where it fits; otherwise break at the marked places, then shrink */
+  const typeset=e=>{
+    const put=split=>{e.textContent='';for(const line of e._t.split('//'))for(const part of split?line.split(/@@|@-/):[line.replace('@@',',\\qquad ').replace('@-','\\;')]){const d=document.createElement('div');e.append(d);katex.render(part[0]==='='?'\\quad '+part:part,d,{...opt,displayMode:true})}};
+    e.style.removeProperty('--z');put(false);if(e.scrollWidth>e.clientWidth+1)put(true);
+    if(e.scrollWidth>e.clientWidth+1)e.style.setProperty('--z',Math.max(.7,(e.clientWidth-32)/(e.scrollWidth-32)*.98));
+  };
+  const all=()=>eqs.forEach(typeset);all();
+  let ew=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ew){ew=innerWidth;all()}});document.fonts?.ready.then(all);
+  document.querySelectorAll('.m').forEach(e=>{const t=words(e.textContent);katex.render(t,e,opt)});
+}
+}
+</script>
+</body>
+</html>
